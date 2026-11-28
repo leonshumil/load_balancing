@@ -5,6 +5,7 @@
 import { FORKS, TREE } from "../path/model.js";
 import * as T from "../tutor/model.js";
 import * as L from "../lab/state.js";
+import * as Q from "../questions/model.js";
 
 export const ENDPOINT = "https://api.web3forms.com/submit";
 export const QUESTION_MIN = 10;
@@ -81,7 +82,7 @@ export function collect(get) {
     seconds: Number(get("hw:time", 0)) || 0,
     tutor,
     lab,
-    questions: null, // step 09 (the partner's): add its score here once it exists
+    questions: Q.summarize(get(Q.STORE_KEY, null)),
   };
 }
 

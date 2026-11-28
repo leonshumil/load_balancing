@@ -198,7 +198,94 @@
           <div class="section-title-row"><h2 id="questions-title">5 · Questions</h2><span class="badge badge-gold">8 min</span></div>
           <p class="subtitle">Six to eight self-check questions, each with a Check button and instant feedback.</p>
         </header>
-        <p class="coming-soon">Coming soon. The questions will appear here before the homework opens.</p>
+        <p class="quiz-intro">Before diving into the quiz, read these two advanced excerpts from Section 2 to understand the engineering choices behind CONGA (specifically addressing Figure 2 and the Leaf-to-Leaf mechanism). Then, test your knowledge with the chronological self-check questions below.</p>
+
+        <div class="reading quiz-reading">
+          <article class="passage" aria-labelledby="quiz-passage-1-title">
+            <h3 class="passage-title" id="quiz-passage-1-title"><span class="passage-n">1</span>Why Global Congestion Awareness?</h3>
+            <p class="passage-text">
+              Static ECMP splits the flows equally, achieving a throughput of 90Gbps because the flows on the lower path are bottlenecked at the 40Gbps link (S1, L1). Local congestion-aware load balancing is actually worse with a throughput of 80Gbps. This is because as TCP slows down the flows on the lower path, the link (L0, S1) appears less congested. Hence, paradoxically, the local scheme shifts more traffic to the lower link until the throughput on the upper link is also 40 Gbps. This example illustrates a fundamental limitation of any local scheme (such as Flare, LocalFlow, and packet-spraying) that strictly enforces an equal traffic split without regard for downstream congestion.
+            </p>
+            <p class="passage-caption"><b>Section 2.4</b> · CONGA, SIGCOMM 2014</p>
+          </article>
+
+          <article class="passage" aria-labelledby="quiz-passage-2-title">
+            <h3 class="passage-title" id="quiz-passage-2-title"><span class="passage-n">2</span>Why Leaf-to-Leaf Feedback?</h3>
+            <p class="passage-text">
+              Each packet carries a congestion metric in the overlay header that represents the extent of congestion the packet experiences as it traverses through the fabric. The metric is updated hop-by-hop and indicates the utilization of the most congested link along the packet’s path. This information is stored at the destination leaf on a per source leaf, per path basis and is opportunistically fed back to the source leaf by piggybacking on packets in the reverse direction. There may be, in general, 100s of paths in a multi-tier topology.
+            </p>
+            <p class="passage-caption"><b>Section 2.5</b> · CONGA, SIGCOMM 2014</p>
+          </article>
+        </div>
+
+        <div class="quiz" data-quiz>
+          <fieldset class="quiz-q" data-question="q1">
+            <legend class="quiz-legend"><span class="quiz-n">Q1</span> In a data center using a Spine-Leaf topology, a downstream link degrades. Why do traditional ECMP and WCMP fail to balance the load effectively in this scenario?</legend>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q1" value="a" data-feedback="Remember the routing lab from Unit 4. ECMP happens inside the switch, it does not rely on the end-host."><span>ECMP relies on the end-hosts to change paths, and WCMP ignores link capacity.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q1" value="b" data-correct data-feedback="Excellent. ECMP is blind to downstream issues, and centralized SDN updates (like in WCMP or Jupiter) take too long to react to microsecond-level traffic bursts."><span>ECMP makes purely local decisions, and WCMP relies on slow centralized updates.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q1" value="c" data-feedback="Neither ECMP nor WCMP modifies the host&#x27;s TCP stack. Think about where the routing decision is made."><span>Both protocols require modifications to the TCP stack, which takes time.</span></label>
+            </div>
+            <div class="quiz-actions"><button class="btn btn-primary quiz-check" type="button">Check</button></div>
+            <div class="quiz-feedback" role="status" aria-live="polite" hidden></div>
+          </fieldset>
+
+          <fieldset class="quiz-q" data-question="q2">
+            <legend class="quiz-legend"><span class="quiz-n">Q2</span> FlowBender uses ECN feedback to let end-hosts change paths. According to the CONGA paper, why is this host-based approach problematic for multi-tenant public clouds?</legend>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q2" value="a" data-feedback="Modern servers have immense processing power. The issue is about administrative control."><span>End-hosts do not have enough processing power to calculate hash functions.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q2" value="b" data-feedback="Host-based routing bypasses the centralized controller. Re-read the paragraph about public cloud deployment."><span>Host-based routing creates too much overhead on the centralized SDN controller.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q2" value="c" data-correct data-feedback="Spot on. In a public cloud, tenants can run any OS or transport protocol they want, making it impossible to enforce a host-based mechanism network-wide."><span>The network operators do not control the virtual machines and their TCP/IP stacks.</span></label>
+            </div>
+            <div class="quiz-actions"><button class="btn btn-primary quiz-check" type="button">Check</button></div>
+            <div class="quiz-feedback" role="status" aria-live="polite" hidden></div>
+          </fieldset>
+
+          <fieldset class="quiz-q" data-question="q3">
+            <legend class="quiz-legend"><span class="quiz-n">Q3</span> Figure 2 of the CONGA paper demonstrates a "local paradox" with asymmetric topologies. What happens when a switch makes dynamic routing decisions based ONLY on its local congestion?</legend>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q3" value="a" data-correct data-feedback="Correct! Because the switch lacks global context, its rapid path-shifting causes TCP to perceive packet loss, drastically reducing its sending window."><span>It interferes with TCP's congestion control, often resulting in worse performance (e.g. 80Gbps) than blind ECMP (90Gbps).</span></label>
+              <label class="quiz-opt"><input type="radio" name="q3" value="b" data-feedback="Take a look at the Section 2.4 reading passage. Does the local mechanism achieve good performance?"><span>It perfectly balances the load, but requires too much memory on the switch.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q3" value="c" data-feedback="The Clos topology intrinsically prevents routing loops. The problem lies in how TCP reacts."><span>It creates a routing loop where packets bounce endlessly between spine switches.</span></label>
+            </div>
+            <div class="quiz-actions"><button class="btn btn-primary quiz-check" type="button">Check</button></div>
+            <div class="quiz-feedback" role="status" aria-live="polite" hidden></div>
+          </fieldset>
+
+          <fieldset class="quiz-q" data-question="q4">
+            <legend class="quiz-legend"><span class="quiz-n">Q4</span> How does CONGA achieve "global" path congestion awareness without using a centralized SDN controller or massive control overhead?</legend>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q4" value="a" data-feedback="Broadcasting link states creates massive overhead, which CONGA avoids."><span>Each spine switch broadcasts its link status to all leaf switches every microsecond.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q4" value="b" data-feedback="CONGA is purely &quot;In-Network.&quot; It does not rely on the end-host."><span>The sender end-host measures the Round Trip Time (RTT) and updates the source leaf.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q4" value="c" data-correct data-feedback="Yes. By having the destination switch monitor incoming congestion and relay it back over VXLAN headers, the source switch instantly knows the end-to-end health."><span>The destination leaf tracks path congestion and piggybacks this metric back to the source leaf.</span></label>
+            </div>
+            <div class="quiz-actions"><button class="btn btn-primary quiz-check" type="button">Check</button></div>
+            <div class="quiz-feedback" role="status" aria-live="polite" hidden></div>
+          </fieldset>
+
+          <fieldset class="quiz-q" data-question="q5">
+            <legend class="quiz-legend"><span class="quiz-n">Q5</span> Why does CONGA split traffic into "Flowlets" instead of load-balancing on a per-packet basis?</legend>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q5" value="a" data-feedback="Hardware switches easily perform per-packet hashing. Hardware capability is not the limitation."><span>Because modern switches cannot compute hashes on a per-packet basis.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q5" value="b" data-correct data-feedback="Exactly. By waiting for a natural gap in transmission, CONGA can safely move the rest of the flow to a new path."><span>To prevent packet reordering, which would severely degrade TCP performance.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q5" value="c" data-feedback="Flowlets do not change the size of the packet headers. Think about the order in which packets arrive."><span>To reduce the size of the packet headers in the VXLAN overlay.</span></label>
+            </div>
+            <div class="quiz-actions"><button class="btn btn-primary quiz-check" type="button">Check</button></div>
+            <div class="quiz-feedback" role="status" aria-live="polite" hidden></div>
+          </fieldset>
+
+          <fieldset class="quiz-q" data-question="q6">
+            <legend class="quiz-legend"><span class="quiz-n">Q6</span> <span class="badge badge-violet quiz-think">Thinking question</span> Consider CONGA's architectural design. Why is the actual load-balancing decision (choosing which uplink to use) executed by the Source Leaf switch rather than the Spine switch?</legend>
+            <div class="quiz-options">
+              <label class="quiz-opt"><input type="radio" name="q6" value="a" data-correct data-feedback="Brilliant. Edge switches (Leafs) maintain global path context, allowing core switches (Spines) to remain simple, fast, and stateless."><span>The Source Leaf holds the end-to-end path congestion data from the Destination Leaf, whereas the Spine only sees its immediate links.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q6" value="b" data-feedback="Spine switches are active Layer 3 routers. The reason is related to the information they hold."><span>Spine switches are purely passive optical devices that cannot modify or read packet headers.</span></label>
+              <label class="quiz-opt"><input type="radio" name="q6" value="c" data-feedback="In a modern Spine-Leaf topology, servers only connect to Leaf switches."><span>To ensure compatibility with older IPv4 servers that connect directly to the Spine layer.</span></label>
+            </div>
+            <div class="quiz-actions"><button class="btn btn-primary quiz-check" type="button">Check</button></div>
+            <div class="quiz-feedback" role="status" aria-live="polite" hidden></div>
+          </fieldset>
+          <p class="quiz-count" role="status"></p>
+        </div>
       </section>
 
       <section id="submit" class="part panel" aria-labelledby="submit-title">
