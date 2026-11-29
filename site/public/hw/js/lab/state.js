@@ -2,13 +2,15 @@
 // model.js; this decides what may be shown (no result before its prediction), what may be
 // edited, and when each guided step is done. The state is plain JSON (saved under STORE_KEY).
 
-import { SCENARIOS, buildNet, evaluate, schemes, congaDynamics, paths } from "./model.js";
+// "ECMP wins?" (§6.1 Fig 17 and stale feedback) left the homework on 2026-11-29: model.js keeps
+// SCENARIOS.fig17, ecmpWinsDelay and congaDynamics (with their tests) for the lesson site's §6 block.
+import { SCENARIOS, buildNet, evaluate, schemes, paths } from "./model.js";
 
 export const STORE_KEY = "hw:lab";
 export const SCHEMES = ["ecmp", "localOnly", "conga", "weighted"];
 export const SCHEME_LABEL = { ecmp: "ECMP", localOnly: "Local only", conga: "CONGA", weighted: "Weighted (WCMP)" };
-export const SCENARIO_IDS = ["fig2", "fig3a", "fig3b", "ecmpWins", "whyNot", "sandbox"]; // whyNot: a text step, no graph
-export const SCENARIO_LABEL = { fig2: "Fig 2", fig3a: "Fig 3a", fig3b: "Fig 3b", ecmpWins: "ECMP wins?", whyNot: "Why not", sandbox: "Sandbox" };
+export const SCENARIO_IDS = ["fig2", "fig3a", "fig3b", "whyNot", "sandbox"]; // whyNot: a text step, no graph
+export const SCENARIO_LABEL = { fig2: "Fig 2", fig3a: "Fig 3a", fig3b: "Fig 3b", whyNot: "Why not", sandbox: "Sandbox" };
 /** The demand each scenario shows first: the one that has a choice to make. */
 const DEFAULT_SELECTED = { fig3b: 1 };
 const MIN_ANSWER = { fig2Why: 10, fig3Why: 10, whyNot: 20 };
@@ -30,9 +32,8 @@ export function initialState() {
     scenario: "fig2",
     scheme: "ecmp",
     selected: 0, // the demand whose paths are drawn (and weighted sliders shown)
-    ecmpWinsView: null, // null = the hint card; "fig17" | "delay"
     fig3: { committed: false },
-    predictions: {}, // { "fig2": { ecmp: 90, ... }, "fig3b": { weighted: 60 }, "ecmpWins:fig17": { winner: "ecmp" } }
+    predictions: {}, // { "fig2": { ecmp: 90, ... }, "fig3b": { weighted: 60 } }
     revealed: {}, // { "fig2": { ecmp: true }, "fig3b": { all: true }, ... }
     answers: { fig2Why: "", fig3Why: "", whyNot: "" },
     weights: {}, // WCMP weights: { [scenario]: { "src>dst": { spine: share } } }; Fig 3a and 3b share "fig3"
@@ -40,20 +41,15 @@ export function initialState() {
   };
 }
 
-const viewKey = (s, scenario) => (scenario === "ecmpWins" ? `ecmpWins:${s.ecmpWinsView ?? "fig17"}` : scenario);
 /** Whose weights a scenario uses: Fig 3a and 3b share one set (that is the exercise). */
-export const weightsKey = (s, scenario = s.scenario) => (scenario === "fig3a" || scenario === "fig3b" ? "fig3" : viewKey(s, scenario));
+export const weightsKey = (s, scenario = s.scenario) => (scenario === "fig3a" || scenario === "fig3b" ? "fig3" : scenario);
 
-function base(s, scenario) {
-  if (scenario === "sandbox") return SANDBOX;
-  if (scenario === "ecmpWins") return s.ecmpWinsView === "delay" ? SCENARIOS.ecmpWinsDelay : SCENARIOS.fig17;
-  return SCENARIOS[scenario];
-}
+const base = (scenario) => (scenario === "sandbox" ? SANDBOX : SCENARIOS[scenario]);
 
 /** The scenario as currently edited: { net, demands, base, key, edited }. */
 export function effective(s, scenario = s.scenario) {
-  const b = base(s, scenario);
-  const key = viewKey(s, scenario);
+  const b = base(scenario);
+  const key = scenario;
   const e = s.edits[key];
   const net = clone(b.net);
   for (const [k, c] of Object.entries(e?.links ?? {})) {
@@ -71,7 +67,7 @@ const memo = new Map();
 
 /** Every scheme's result for a scenario, plus paper numbers and notes. */
 export function results(s, scenario = s.scenario) {
-  const { net, demands, base: b, key, edited } = effective(s, scenario);
+  const { net, demands, base: b, key } = effective(s, scenario);
   const weights = s.weights[weightsKey(s, scenario)] ?? {};
   const memoKey = JSON.stringify([key, net.cap, demands, weights]);
   if (memo.has(memoKey)) return memo.get(memoKey);
@@ -87,19 +83,8 @@ export function results(s, scenario = s.scenario) {
     note: b.note ?? null,
     beyondPaper: !!b.beyondPaper,
     source: b.source,
+    conga: run(schemes.conga(net, demands)),
   };
-  if (b === SCENARIOS.ecmpWinsDelay) {
-    const dyn = congaDynamics(net, demands, { feedbackDelay: b.feedbackDelay, start: edited ? undefined : b.start });
-    const last = run(dyn.splits);
-    out.conga = { ...last, total: dyn.avgTotal, swing: [dyn.minTotal, dyn.maxTotal] };
-    out.trace = dyn.trace;
-    out.congaFresh = congaDynamics(net, demands, { feedbackDelay: 0, start: edited ? undefined : b.start }).avgTotal;
-  } else if (b === SCENARIOS.fig17 && !s.edits[key]?.demands) {
-    out.conga = run(schemes.conga(net, demands, { start: b.nash })); // stuck in the paper's Nash flow
-    out.congaFromEcmp = run(schemes.conga(net, demands)).total;
-  } else {
-    out.conga = run(schemes.conga(net, demands));
-  }
   if (memo.size > 200) memo.clear();
   memo.set(memoKey, out);
   return out;
@@ -117,7 +102,6 @@ export function visibleSchemes(s, scenario = s.scenario) {
     case "fig3a": return s.fig3.committed ? ALL() : new Set(["weighted"]);
     case "fig3b": return rev.fig3b?.all ? ALL() : new Set();
     case "sandbox": return ALL();
-    case "ecmpWins": return s.ecmpWinsView && rev[`ecmpWins:${s.ecmpWinsView}`]?.all ? ALL() : new Set();
     default: return new Set();
   }
 }
@@ -128,7 +112,6 @@ export function canEdit(s, scenario = s.scenario) {
     case "fig2": return ["ecmp", "localOnly", "conga"].every((k) => s.revealed.fig2?.[k]);
     case "fig3a": return s.fig3.committed;
     case "fig3b": return !!s.revealed.fig3b?.all;
-    case "ecmpWins": return !!(s.ecmpWinsView && s.revealed[`ecmpWins:${s.ecmpWinsView}`]?.all);
     default: return false;
   }
 }
@@ -141,7 +124,6 @@ export const setScenario = (s, scenario) => {
 };
 export const setScheme = (s, scheme) => ({ ...clone(s), scheme });
 export const setSelected = (s, i) => ({ ...clone(s), selected: i });
-export const showEcmpWins = (s, view) => ({ ...clone(s), scenario: "ecmpWins", ecmpWinsView: view, selected: 0 });
 
 export function predict(s, key, field, value) {
   const n = clone(s);
@@ -162,7 +144,6 @@ export function reveal(s, key, field) {
     if (!s.fig3.committed) throw new Error("commit your 3a weights first");
     if (!Number.isFinite(p.weighted)) throw new Error("predict the total in (b) first");
   }
-  if (key.startsWith("ecmpWins:") && !["ecmp", "conga"].includes(p.winner)) throw new Error("predict who wins first");
   const n = clone(s);
   (n.revealed[key] ??= {})[field] = true;
   return n;
@@ -189,7 +170,7 @@ export function setShare(shares, spine, value) {
 
 function editable(s, scenario) {
   if (!canEdit(s, scenario)) throw new Error(`not yet: finish this step before editing ${scenario}`);
-  return viewKey(s, scenario);
+  return scenario;
 }
 
 export function setLinkCap(s, scenario, link, cap) {
@@ -213,7 +194,7 @@ export function setDemands(s, scenario, demands) {
 
 export function resetScenario(s, scenario) {
   const n = clone(s);
-  delete n.edits[viewKey(s, scenario)];
+  delete n.edits[scenario];
   n.selected = 0;
   return n;
 }
@@ -232,7 +213,6 @@ export function steps(s) {
   return {
     fig2: ["ecmp", "localOnly", "conga"].every((k) => s.revealed.fig2?.[k]) && answered(s, "fig2Why"),
     fig3: !!s.revealed.fig3b?.all && answered(s, "fig3Why"),
-    ecmpWins: !!(s.revealed["ecmpWins:fig17"]?.all && s.revealed["ecmpWins:delay"]?.all),
     whyNot: answered(s, "whyNot"),
   };
 }
@@ -275,15 +255,24 @@ export function submission(s) {
 export function restore(raw) {
   const fresh = initialState();
   if (!raw || typeof raw !== "object" || raw.v !== 1) return fresh;
-  if (!SCENARIO_IDS.includes(raw.scenario) || !SCHEMES.includes(raw.scheme)) return fresh;
+  // a save from before 2026-11-29 may still be on "ECMP wins?" (then step 3): it opens on Why not, step 3 now
+  const scenario = raw.scenario === "ecmpWins" ? "whyNot" : raw.scenario;
+  if (!SCENARIO_IDS.includes(scenario) || !SCHEMES.includes(raw.scheme)) return fresh;
   for (const k of ["predictions", "revealed", "answers", "weights", "edits", "fig3"]) {
     if (!raw[k] || typeof raw[k] !== "object" || Array.isArray(raw[k])) return fresh;
   }
-  if (![null, "fig17", "delay"].includes(raw.ecmpWinsView) || !Number.isInteger(raw.selected)) return fresh;
-  return clone(raw);
+  if (!Number.isInteger(raw.selected)) return fresh;
+  const n = clone(raw);
+  // drop what the old step left: its view, and its predictions, reveals, weights and edits ("ecmpWins:…" keys)
+  delete n.ecmpWinsView;
+  for (const k of ["predictions", "revealed", "weights", "edits"]) {
+    for (const key of Object.keys(n[k])) if (key.startsWith("ecmpWins")) delete n[k][key];
+  }
+  if (scenario !== raw.scenario) Object.assign(n, { scenario, selected: 0 });
+  return n;
 }
 
-// ---------- one line of "why" per scheme (CONGA §2.4 for Figures 2 and 3, §6.1 for Figure 17) ----------
+// ---------- one line of "why" per scheme (CONGA §2.4, Figures 2 and 3) ----------
 
 const WHY = {
   fig2: {
@@ -309,15 +298,6 @@ const WHY = {
 /** The one-line explanation shown under the big number. */
 export function whyLine(s, scenario, scheme) {
   if (WHY[scenario]?.[scheme]) return WHY[scenario][scheme];
-  if (scenario === "ecmpWins") {
-    const delay = s.ecmpWinsView === "delay";
-    if (scheme === "conga") return delay
-      ? "With congestion data 3 rounds old, both leaves chase the same 'idle' spine and swing together (average shown)."
-      : "Stuck: every other path a leaf could take also crosses a full link, so no leaf can lower its own bottleneck.";
-    if (scheme === "ecmp") return delay ? "ECMP's fixed 50/50 never reacts, so it never swings." : "ECMP spreads each pair over all three shared spines.";
-    if (scheme === "localOnly") return "Local only equalizes each leaf's own uplinks, without seeing the full downlinks.";
-    return "Static weights: as good as the split you set.";
-  }
   const r = results(s, scenario)[scheme]?.result;
   const full = r ? r.bottlenecks.map((l) => l.replace(">", "→")) : [];
   return full.length ? `Full: ${full.join(", ")}. Every scheme meets the same capacities; only the split differs.` : "No link is full: every scheme delivers the whole demand.";

@@ -4,7 +4,6 @@
 // step's question (or the demands table in the Sandbox). Everything is saved under STORE_KEY.
 
 import * as store from "../../../shared/store.js";
-import { areaChart } from "../../../shared/ui.js";
 import * as L from "./state.js";
 import { createFabric, fmt } from "./draw.js";
 
@@ -28,11 +27,17 @@ const fill = (host, ...kids) => host.replaceChildren(...kids.flat().filter((c) =
 const STEPS = [
   { id: "fig2", label: "1 · Figure 2", done: "fig2" },
   { id: "fig3", label: "2 · Figure 3", done: "fig3" },
-  { id: "ecmpWins", label: "3 · ECMP wins?", done: "ecmpWins" },
-  { id: "whyNot", label: "4 · Why not", done: "whyNot" },
+  { id: "whyNot", label: "3 · Why not", done: "whyNot" },
   { id: "sandbox", label: "Sandbox" },
 ];
-const WHY_NOT_PROMPTS = ["Stale feedback", "2-tier only", "PoA = 2", "A shared last hop"];
+// chip text → what a click starts in the answer. The selfish-leaves one stands on its own (no Figure 17 in the
+// homework): CONGA §6.1, Theorem 1, "the network bottleneck with CONGA is at most twice the optimal".
+const WHY_NOT_PROMPTS = [
+  ["Stale feedback", "Stale feedback"],
+  ["2-tier only", "2-tier only"],
+  ["Selfish leaves: §6 bounds the cost at 2× the optimum", "Selfish leaves (at most 2× the optimum)"],
+  ["A shared last hop", "A shared last hop"],
+];
 
 export function initLab({ root, progress }) {
   if (!root) return;
@@ -71,8 +76,7 @@ export function initLab({ root, progress }) {
     if (!schemesFor().includes(s.scheme)) quiet(L.setScheme(s, "conga"));
     renderStepper();
     renderInstr();
-    // text-only moments: the Why-not step, and the "ECMP wins?" hint before "Show me"
-    main.hidden = s.scenario === "whyNot" || (s.scenario === "ecmpWins" && !s.ecmpWinsView);
+    main.hidden = s.scenario === "whyNot"; // a text-only step
     if (!main.hidden) { renderSeg(); renderGraph(); renderCard(); }
     renderBelow();
     progress?.setDone("lab", L.isDone(s));
@@ -96,42 +100,21 @@ export function initLab({ root, progress }) {
   }
 
   // ---------- the instruction line ----------
-  /** A segmented control like the scheme switch (for a choice that is an answer, e.g. who wins). */
-  function segPick(items, current, onPick, label) {
-    return h("div", { class: "lab-seg lab-seg-pick", role: "group", "aria-label": label }, ...items.map(([id, text]) =>
-      h("button", { type: "button", class: "lab-seg-btn", "aria-pressed": String(id === current), onclick: () => onPick(id) }, text)));
-  }
-
   function toggle(items, current, onPick) {
     return h("div", { class: "lab-toggle", role: "group" }, ...items.map(([id, label, disabled]) =>
       h("button", { type: "button", class: "lab-toggle-btn", "aria-pressed": String(id === current), disabled: !!disabled, onclick: () => onPick(id) }, label)));
   }
 
   function renderInstr() {
-    const edited = s.scenario !== "whyNot" && !(s.scenario === "ecmpWins" && !s.ecmpWinsView) && L.effective(s).edited;
+    const edited = s.scenario !== "whyNot" && L.effective(s).edited;
     const reset = edited ? h("button", { class: "btn btn-ghost lab-reset", type: "button", onclick: () => { closePop(); set(L.resetScenario(s, s.scenario)); } }, "Reset to paper") : null;
     const text = {
       fig2: "L0 sends 100 Gbps of TCP traffic to L1. The S1→L1 link has 40G, the others 80G. Predict what each scheme delivers, then check.",
       fig3a: "(a) L1 sends 80 Gbps to L2. Static weights are WCMP from Unit 4: set L1's split for the best throughput, then lock it.",
       fig3b: "(b) L0 now also sends 40 Gbps to L2, and L0 can only use S0. Your split from (a) stays. What will it deliver?",
       sandbox: "Click a link to change its capacity; edit the demands below. Every scheme recomputes at once.",
-      whyNot: "Where is CONGA's argument weakest?",
+      whyNot: "Figures 2 and 3 show where CONGA wins. Now argue the other side: where is its argument weakest?",
     }[s.scenario];
-    if (s.scenario === "ecmpWins") {
-      if (!s.ecmpWinsView) {
-        fill(instr, h("p", {}, "CONGA is selfish: each leaf picks its own least-congested path. Can you build a setting where ECMP beats it? Hint: §6, Figure 17."),
-          h("div", { class: "lab-instr-actions" },
-            h("button", { class: "btn btn-ghost", type: "button", onclick: () => set(L.setScenario(s, "sandbox")) }, "Try in Sandbox"),
-            h("button", { class: "btn btn-primary", type: "button", onclick: () => set(L.showEcmpWins(s, "fig17")) }, "Show me")));
-        return;
-      }
-      const t = s.ecmpWinsView === "fig17"
-        ? "§6.1, Figure 17: five leaves in a ring, each pair of neighbours sends 60 Gbps over 40G links. CONGA starts in the flow the paper draws."
-        : "Two leaves send 40 Gbps each to L2 over two equal spines; CONGA reacts to congestion data that is 3 rounds old.";
-      fill(instr, h("p", {}, s.ecmpWinsView === "delay" ? h("span", { class: "badge badge-violet" }, "beyond the paper's model") : null, s.ecmpWinsView === "delay" ? " " : null, t),
-        h("div", { class: "lab-instr-actions" }, toggle([["fig17", "Figure 17 (paper)"], ["delay", "Stale feedback (beyond the paper)", !s.revealed["ecmpWins:fig17"]?.all]], s.ecmpWinsView, (id) => set(L.showEcmpWins(s, id))), reset));
-      return;
-    }
     const fig3 = s.scenario === "fig3a" || s.scenario === "fig3b"
       ? toggle([["fig3a", "(a)"], ["fig3b", "(b)", !s.fig3.committed]], s.scenario, (id) => set(L.setScenario(s, id))) : null;
     // Fig 3: the (a)/(b) toggle sits right before the instruction it switches
@@ -151,21 +134,15 @@ export function initLab({ root, progress }) {
     const vis = L.visibleSchemes(s);
     const { net, demands, base } = L.effective(s);
     const R = L.results(s);
-    // Fig 17: fade everything but the selected demand's paths; solid = CONGA's Nash flow, dashed = the
-    // better flow (the other paths ECMP also uses), as the paper draws it
-    const fig17 = s.scenario === "ecmpWins" && s.ecmpWinsView === "fig17";
-    const used = (k) => Object.keys(R[k].splits[s.selected] ?? {}).filter((sp) => R[k].splits[s.selected][sp] > 1e-6);
-    const focus = fig17 ? { solid: used("conga"), dashed: used("ecmp").filter((sp) => !used("conga").includes(sp)) } : null;
     fabric.update({
       net, baseNet: base.net, demands, selected: s.selected,
       result: vis.has(s.scheme) ? R[s.scheme].result : null,
       editable: L.canEdit(s), selectedLink: popLink, motion: !reduceMotion(),
-      canSwitch: demands.length > 1, focus,
+      canSwitch: demands.length > 1,
     });
     const d = demands[s.selected];
     graphHint.textContent = [
-      d && fig17 ? `${d.src}→${d.dst} only (click a sender to show another demand). Solid: CONGA's Nash flow, via ${focus.solid.join(", ")}. Dashed: the better flow ECMP also uses, via ${focus.dashed.join(", ")}. Every other link is faded.` : "",
-      d && !fig17 ? `Violet: the paths of ${d.src}→${d.dst}${demands.length > 1 ? " (click a sender to show another demand)" : ""}.` : "",
+      d ? `Violet: the paths of ${d.src}→${d.dst}${demands.length > 1 ? " (click a sender to show another demand)" : ""}.` : "",
       L.canEdit(s) ? "Click a link to change its capacity." : "",
     ].filter(Boolean).join(" ");
   }
@@ -218,12 +195,9 @@ export function initLab({ root, progress }) {
         paper != null ? h("span", { class: "badge badge-gold" }, `${paper} · paper`) : null),
       h("p", { class: "lab-why" }, L.whyLine(s, s.scenario, k)),
       d ? h("p", { class: "lab-paths" }, `${d.src}→${d.dst}: ${L.pathSplitLine(s, s.scenario, k)}`) : null,
-      h("p", { class: "lab-util" }, `Busiest link ${pct(r.maxUtil)}`, k === "conga" ? " · what CONGA minimizes" : "", r.swing ? ` · swings ${fmt(r.swing[0])}–${fmt(r.swing[1])}` : ""),
+      h("p", { class: "lab-util" }, `Busiest link ${pct(r.maxUtil)}`, k === "conga" ? " · what CONGA minimizes" : ""),
       split,
       bars(R, vis),
-      s.scenario === "ecmpWins" && s.ecmpWinsView === "delay" ? trace(R) : null,
-      s.scenario === "ecmpWins" && s.ecmpWinsView === "fig17" && !s.revealed["ecmpWins:delay"]?.all
-        ? h("button", { class: "btn btn-primary", type: "button", onclick: () => set(L.showEcmpWins(s, "delay")) }, "Another way CONGA can lose") : null,
       pred,
     );
   }
@@ -245,13 +219,6 @@ export function initLab({ root, progress }) {
     }));
   }
 
-  function trace(R) {
-    const c = h("div", { class: "lab-trace" });
-    const t = R.trace.slice(0, 120);
-    areaChart(c, { series: t, compare: t.map(() => R.ecmp.total), max: 80, height: 110, width: 420, yTicks: [0, 40, 80], label: "CONGA's total round by round (violet) against ECMP (dashed gold)" });
-    return h("div", {}, c, h("ul", { class: "legend" }, h("li", {}, h("span", { class: "key" }), "CONGA, round by round"), h("li", {}, h("span", { class: "key key-compare" }), "ECMP")));
-  }
-
   /** Predictions: compact inputs and one check button; null when there is nothing to predict. */
   /** Compact prediction inputs: placeholder "e.g. 75", a normal primary Check button, and an inline
       note (plus a marked input) for every box left empty when it is pressed. */
@@ -266,24 +233,6 @@ export function initLab({ root, progress }) {
     }
     if (s.scenario === "fig3a" && !s.fig3.committed) {
       return h("button", { class: "btn btn-primary", type: "button", onclick: () => set(L.setScenario(L.commitWeights(s), "fig3b")) }, "Lock this split and go to (b)");
-    }
-    if (s.scenario === "ecmpWins" && s.ecmpWinsView && !s.revealed[`ecmpWins:${s.ecmpWinsView}`]?.all) {
-      const key = `ecmpWins:${s.ecmpWinsView}`;
-      const w = s.predictions[key]?.winner;
-      const note = h("p", { class: "lab-pred-note", role: "alert" });
-      return h("div", { class: "lab-pred" }, h("p", { class: "label" }, "Who delivers more here?"),
-        segPick([["ecmp", "ECMP"], ["conga", "CONGA"]], w, (id) => set(L.predict(s, key, "winner", id)), "Your prediction: who delivers more"),
-        h("button", { class: "btn btn-primary", type: "button", onclick: () => {
-          if (!s.predictions[key]?.winner) { note.textContent = "Pick ECMP or CONGA first."; return; }
-          set(L.setScheme(L.reveal(s, key, "all"), "conga"));
-        } }, "Check my prediction"), note);
-    }
-    if (s.scenario === "ecmpWins" && s.ecmpWinsView) {
-      const key = `ecmpWins:${s.ecmpWinsView}`;
-      const R = L.results(s);
-      const won = R.ecmp.total > R.conga.total ? "ecmp" : "conga";
-      return h("p", { class: "lab-you" }, `You said ${s.predictions[key].winner === "ecmp" ? "ECMP" : "CONGA"}${s.predictions[key].winner === won ? " ✓" : ""}.`,
-        s.ecmpWinsView === "fig17" ? ` CONGA only lands here if it starts in this state; from ECMP it reaches ${fmt(R.congaFromEcmp)} Gbps too.` : ` With fresh data CONGA delivers ${fmt(R.congaFresh)} Gbps here, like ECMP.`);
     }
     return null;
   }
@@ -391,11 +340,11 @@ export function initLab({ root, progress }) {
       t.id = "lab-ask-whyNot";
       return fill(below, askCard(t.id, "Where is CONGA's argument weakest?",
         h("p", { class: "lab-ask-hint" }, "Some places to look:"),
-        h("div", { class: "lab-prompts" }, ...WHY_NOT_PROMPTS.map((p) => h("button", { class: "chip", type: "button", onclick: () => {
-          t.value = `${t.value}${t.value && !t.value.endsWith("\n") ? "\n" : ""}${p}: `;
+        h("div", { class: "lab-prompts" }, ...WHY_NOT_PROMPTS.map(([chip, start]) => h("button", { class: "chip", type: "button", onclick: () => {
+          t.value = `${t.value}${t.value && !t.value.endsWith("\n") ? "\n" : ""}${start}: `;
           quiet(L.setAnswer(s, "whyNot", t.value));
           t.focus();
-        } }, p))),
+        } }, chip))),
         t));
     }
     if (s.scenario === "sandbox") return fill(below, demandsTable());
