@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {
   initialState, setScenario, effective, results, visibleSchemes, canEdit, setShare, setWeight,
   predict, reveal, commitWeights, setLinkCap, setDemands, resetScenario, setAnswer, steps, isDone,
-  restore, submission, showEcmpWins,
+  restore, submission,
 } from "./state.js";
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
@@ -70,27 +70,6 @@ test("setShare: one slider moves, the others rescale so the shares sum to 100%",
   near(z.S1, 0.6, 1e-9, "the rest goes to the others equally when they were all 0");
 });
 
-test("ECMP wins? (§6.1 Fig 17 first, then stale feedback): predict who wins, then reveal; both needed", () => {
-  let s = setScenario(initialState(), "ecmpWins");
-  assert.equal(s.ecmpWinsView, null); // the hint card first; "Show me" loads Fig 17
-  s = showEcmpWins(s, "fig17");
-  assert.deepEqual([...visibleSchemes(s, "ecmpWins")], []);
-  s = reveal(predict(s, "ecmpWins:fig17", "winner", "ecmp"), "ecmpWins:fig17", "all");
-  let r = results(s, "ecmpWins");
-  near(r.ecmp.total, 600, 0.01, "ECMP");
-  near(r.conga.total, 400, 0.01, "CONGA in the Nash flow");
-  near(r.congaFromEcmp, 600, 0.5, "CONGA started from ECMP");
-  assert.equal(r.beyondPaper, false);
-  assert.equal(steps(s).ecmpWins, false);
-  s = showEcmpWins(s, "delay");
-  s = reveal(predict(s, "ecmpWins:delay", "winner", "conga"), "ecmpWins:delay", "all");
-  r = results(s, "ecmpWins");
-  assert.equal(r.beyondPaper, true);
-  assert.ok(r.conga.total < r.ecmp.total - 10, "stale feedback: CONGA below ECMP on average");
-  assert.ok(r.trace.length > 10, "a trace for the chart");
-  assert.equal(steps(s).ecmpWins, true);
-});
-
 test("Sandbox: always live, editable; link and demand edits recompute; Reset to paper restores", () => {
   let s = setScenario(initialState(), "sandbox");
   assert.equal(canEdit(s, "sandbox"), true);
@@ -111,7 +90,7 @@ test("editing a guided scenario is refused until its step is done", () => {
   assert.throws(() => setLinkCap(initialState(), "fig2", "S1-L1", 80), /not yet/);
 });
 
-test("Why not (step 4) needs a short written answer; the section is done when all four steps are", () => {
+test("Why not (step 3) needs a short written answer; the section is done when all three steps are", () => {
   let s = initialState();
   assert.equal(steps(s).whyNot, false);
   s = setAnswer(s, "whyNot", "too short");
@@ -121,17 +100,53 @@ test("Why not (step 4) needs a short written answer; the section is done when al
   assert.equal(isDone(s), false);
 });
 
+// lab-trim (2026-11-29): "ECMP wins?" (§6.1 Fig 17, stale feedback) left the homework; the lesson's §6 block reuses model.js
+test("three guided steps: Figure 2, Figure 3, Why not; done needs exactly those (no ECMP wins?)", () => {
+  assert.deepEqual(Object.keys(steps(initialState())), ["fig2", "fig3", "whyNot"]);
+  let s = reveal(predict(predict(predict(initialState(), "fig2", "ecmp", 90), "fig2", "localOnly", 80), "fig2", "conga", 100), "fig2", "all");
+  s = setAnswer(s, "fig2Why", "TCP slows the bottlenecked path, so it looks idle.");
+  s = setWeight(setScenario(s, "fig3a"), "L1>L2", { S0: 0.5, S1: 0.5 });
+  s = reveal(predict(setScenario(commitWeights(s), "fig3b"), "fig3b", "weighted", 60), "fig3b", "all");
+  s = setAnswer(s, "fig3Why", "The right split depends on the traffic matrix.");
+  assert.equal(isDone(s), false);
+  s = setAnswer(s, "whyNot", "Stale feedback can make leaves herd onto one path.");
+  assert.equal(isDone(s), true);
+  assert.throws(() => setScenario(s, "ecmpWins"), /unknown scenario/);
+  assert.equal("ecmpWinsView" in initialState(), false);
+});
+
+test("restore: a lab saved with 'ECMP wins?' comes back without it; the rest is kept", () => {
+  let s = reveal(predict(initialState(), "fig2", "ecmp", 85), "fig2", "ecmp");
+  s = setAnswer(s, "whyNot", "Stale feedback can make leaves herd onto one path.");
+  const old = JSON.parse(JSON.stringify({ ...s, scenario: "ecmpWins", ecmpWinsView: "delay" }));
+  old.predictions["ecmpWins:fig17"] = { winner: "ecmp" };
+  old.predictions["ecmpWins:delay"] = { winner: "conga" };
+  old.revealed["ecmpWins:fig17"] = { all: true };
+  old.weights["ecmpWins:fig17"] = { "L0>L1": { S1: 1 } };
+  old.edits["ecmpWins:delay"] = { links: { "L0-S0": 20 }, demands: null };
+  const r = restore(old);
+  assert.equal(r.scenario, "whyNot", "the student was on step 3; Why not is step 3 now");
+  assert.equal("ecmpWinsView" in r, false);
+  for (const k of ["predictions", "revealed", "weights", "edits"]) assert.deepEqual(Object.keys(r[k]).filter((x) => x.startsWith("ecmpWins")), [], k);
+  assert.equal(r.predictions.fig2.ecmp, 85);
+  assert.equal(r.revealed.fig2.ecmp, true);
+  assert.equal(r.answers.whyNot, s.answers.whyNot);
+  assert.deepEqual(Object.keys(steps(r)), ["fig2", "fig3", "whyNot"]);
+  // an old save from any other step keeps its place
+  assert.equal(restore({ ...old, scenario: "fig3a", ecmpWinsView: null }).scenario, "fig3a");
+});
+
 test("restore: a saved lab comes back; junk starts fresh", () => {
   const s = reveal(predict(initialState(), "fig2", "ecmp", 85), "fig2", "ecmp");
   assert.deepEqual(restore(JSON.parse(JSON.stringify(s))), s);
   for (const junk of [null, 3, { v: 2 }, { ...s, scenario: "nope" }, { ...s, predictions: 5 }]) assert.deepEqual(restore(junk), initialState());
 });
 
-test("weights belong to a scenario (Fig 3a and 3b share theirs): Fig 3's weights don't leak into Fig 17's L1->L2", () => {
+test("weights belong to a scenario (Fig 3a and 3b share theirs): Fig 3's weights don't leak into the Sandbox", () => {
   let s = setWeight(setScenario(initialState(), "fig3a"), "L1>L2", { S0: 1, S1: 0 });
   assert.deepEqual(setScenario(s, "fig3b").weights.fig3["L1>L2"], { S0: 1, S1: 0 });
-  s = showEcmpWins(s, "fig17");
-  near(results(s, "ecmpWins").weighted.total, results(s, "ecmpWins").ecmp.total, 1e-6, "Fig 17 Weighted without weights = ECMP");
+  s = setScenario(s, "sandbox");
+  near(results(s, "sandbox").weighted.total, results(s, "sandbox").ecmp.total, 1e-6, "Sandbox Weighted without weights = ECMP");
 });
 
 test("submission: predictions, answers, weights and sandbox edits (what Submit sends)", () => {
@@ -157,7 +172,7 @@ test("Fig 2: one 'Check my predictions' reveals all three, and only when all thr
 });
 
 test("the stepper has a Why not view (no graph) and the Sandbox", () => {
-  assert.deepEqual(IDS, ["fig2", "fig3a", "fig3b", "ecmpWins", "whyNot", "sandbox"]);
+  assert.deepEqual(IDS, ["fig2", "fig3a", "fig3b", "whyNot", "sandbox"]);
   const s = setScenario(initialState(), "whyNot");
   assert.equal(s.scenario, "whyNot");
   assert.equal(visibleSchemes(s, "whyNot").size, 0);
@@ -186,10 +201,7 @@ test("pathSplitLine (CONGA §2.4, Fig 2): upper / lower path shares of what the 
   assert.equal(pathSplitLine(s, "fig2", "localOnly"), "Upper path (S0) 50% · lower path (S1) 50%", "local only: 40 / 40");
 });
 
-test("pathSplitLine: three or more paths are listed by spine; one path says so", () => {
-  const s = showEcmpWins(initialState(), "fig17");
-  assert.equal(pathSplitLine(s, "ecmpWins", "conga"), "S0 0% · S1 100% · S2 0%", "Fig 17: L0→L1 stuck on S1 (Nash)");
-  assert.equal(pathSplitLine(s, "ecmpWins", "ecmp"), "S0 33% · S1 33% · S2 33%");
+test("pathSplitLine: a demand with one path says so", () => {
   let one = initialState();
   for (const k of ["ecmp", "localOnly", "conga"]) one = predict(one, "fig2", k, 90);
   one = setLinkCap(reveal(one, "fig2", "all"), "fig2", "L0-S1", 0);
