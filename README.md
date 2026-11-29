@@ -2,7 +2,7 @@
 
 **Data Center Networks & AI (361.2.2460), BGU · Semester A 2026**
 
-A ~55-minute homework that students do alone before class. It's about **CONGA** (Alizadeh et al., *Distributed Congestion-Aware Load Balancing for Datacenters*, SIGCOMM 2014). It picks up where Unit 4 stopped (WCMP, FlowBender) and asks the same question: **who measures, who decides, who acts, and with what information?**
+A ~52-minute homework that students do alone before class. It's about **CONGA** (Alizadeh et al., *Distributed Congestion-Aware Load Balancing for Datacenters*, SIGCOMM 2014). It picks up where Unit 4 stopped (WCMP, FlowBender) and asks the same question: **who measures, who decides, who acts, and with what information?**
 
 | | |
 |---|---|
@@ -19,9 +19,9 @@ The footer of every page shows which build you are looking at, e.g. `Build main 
 |---|---|---|---|
 | 1 | **Read** | 7 min | Six highlighted passages from the paper, including §2.1's five design properties **P1–P5**. Click a card to zoom it; tick *Mark as read*. |
 | 2 | **Watch** | 5 min | A short NotebookLM video overview. Its audio is in Hebrew on purpose: it's the one exception to "English only". |
-| 3 | **Path to CONGA** | 20 min | Figure 1, fork by fork. An AI tutor asks the student to pick a branch at each fork and argue for it with P1–P5, next to a live tree. If the tutor is off or fails, a guided mode takes over. |
-| 4 | **Asymmetry lab** | 15 min | Four steps with predictions first: **Figure 2** (local-only loses to ECMP), **Figure 3** (static weights = WCMP can't fit two traffic matrices), **ECMP wins?** (Figure 17's Nash flow, plus stale feedback, beyond the paper), **Why not**. A **Sandbox** lets students edit any link or demand. |
-| 5 | **Questions** | 8 min | Self-check questions with instant feedback *(coming soon)*. |
+| 3 | **Path to CONGA** | 15 min | Figure 1, fork by fork. An AI tutor asks the student to pick a branch at each fork and argue for it with P1–P5, next to a live tree. If the tutor is off or fails, a guided mode takes over. |
+| 4 | **Asymmetry lab** | 12 min | Three steps with predictions first: **Figure 2** (local-only loses to ECMP), **Figure 3** (static weights = WCMP can't fit two traffic matrices), **Why not** (where CONGA's argument is weakest). A **Sandbox** lets students edit any link or demand. |
+| 5 | **Questions** | 13 min | Six self-check questions with a Check button, hints and instant feedback. |
 | | **Submit** | | Name, email and a question for the class, emailed to the course staff with a short summary of the student's homework. |
 
 Everything a student does is saved in their browser, so a reload loses nothing.
