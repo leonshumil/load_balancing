@@ -212,8 +212,19 @@ test("collect: the lab opened but untouched is 'Lab: not started'; Fig 2 not che
   const t = buildSummary(collect(get(lab)));
   assert.match(t, /^Lab, Figure 2: not checked yet$/m);
   assert.doesNotMatch(t, /you –|result –|Why is local only worse\? –|Why not\? –/);
-  lab = L.setAnswer(L.showEcmpWins(L.initialState(), "fig17"), "whyNot", "Stale feedback makes the leaves herd together.");
+  lab = L.setAnswer(L.setScenario(L.initialState(), "whyNot"), "whyNot", "Stale feedback makes the leaves herd together.");
   assert.match(buildSummary(collect(get(lab))), /^Why not\? Stale feedback/m);
+});
+
+// lab-trim (2026-11-29): "ECMP wins?" left the lab; an old save that only touched it is "not started", and the summary never names it
+test("collect: an old lab save with only 'ECMP wins?' work is 'Lab: not started'; the summary never mentions ECMP wins or Figure 17", () => {
+  const get = (lab) => (k, fallback = null) => (k === L.STORE_KEY ? lab : fallback);
+  const old = { ...L.initialState(), scenario: "ecmpWins", ecmpWinsView: "fig17",
+    predictions: { "ecmpWins:fig17": { winner: "ecmp" } }, revealed: { "ecmpWins:fig17": { all: true } } };
+  assert.equal(collect(get(old)).lab, null);
+  const t = buildSummary(collect(get({ ...old, predictions: { ...old.predictions, fig2: { ecmp: 90 } } })));
+  assert.match(t, /^Lab, Figure 2: not checked yet$/m);
+  assert.doesNotMatch(t, /ECMP wins|Figure 17|Fig 17|ecmpWins/);
 });
 
 // review-2 P1-3: a soft note above Send, never a block
