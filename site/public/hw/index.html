@@ -79,16 +79,16 @@
       <p>
         Work through the five sections in order. Your answers are saved in this browser as you go,
         and one Submit at the end sends everything for the class discussion.
-        About 52 minutes in total, on a computer.
+        About <span data-minutes-total>52</span> minutes in total, on a computer.
       </p>
       <nav class="contents" aria-label="Contents">
         <ol class="chips">
-          <li><a class="chip" href="#read" data-progress-for="read"><span>1 · Read</span><span class="chip-sub">7 min</span></a></li>
-          <li><a class="chip" href="#watch" data-progress-for="watch"><span>2 · Watch</span><span class="chip-sub">5 min</span></a></li>
-          <li><a class="chip" href="#tutor" data-progress-for="tutor"><span>3 · Path to CONGA</span><span class="chip-sub">15 min</span></a></li>
-          <li><a class="chip" href="#lab" data-progress-for="lab"><span>4 · Lab</span><span class="chip-sub">12 min</span></a></li>
-          <li><a class="chip" href="#questions" data-progress-for="questions"><span>5 · Questions</span><span class="chip-sub">13 min</span></a></li>
-          <li><a class="chip" href="#submit"><span>Submit</span><span class="chip-sub">52 min total</span></a></li>
+          <li><a class="chip" href="#read" data-progress-for="read"><span>1 · Read</span><span class="chip-sub" data-minutes-for="read">7 min</span></a></li>
+          <li><a class="chip" href="#watch" data-progress-for="watch"><span>2 · Watch</span><span class="chip-sub" data-minutes-for="watch">5 min</span></a></li>
+          <li><a class="chip" href="#tutor" data-progress-for="tutor"><span>3 · Path to CONGA</span><span class="chip-sub" data-minutes-for="tutor">15 min</span></a></li>
+          <li><a class="chip" href="#lab" data-progress-for="lab"><span>4 · Lab</span><span class="chip-sub" data-minutes-for="lab">12 min</span></a></li>
+          <li><a class="chip" href="#questions" data-progress-for="questions"><span>5 · Questions</span><span class="chip-sub" data-minutes-for="questions">13 min</span></a></li>
+          <li><a class="chip" href="#submit"><span>Submit</span><span class="chip-sub"><span data-minutes-total>52</span> min total</span></a></li>
         </ol>
       </nav>
     </header>
@@ -98,7 +98,7 @@
 
       <section id="read" class="part panel" aria-labelledby="read-title">
         <header class="section-head">
-          <div class="section-title-row"><h2 id="read-title">1 · Read</h2><span class="badge badge-gold">7 min</span></div>
+          <div class="section-title-row"><h2 id="read-title">1 · Read</h2><span class="badge badge-gold" data-minutes="read">7 min</span></div>
           <p class="subtitle">Below are a few focused reading passages from the original CONGA paper. As you read, think back to the routing simulation from our last class: why does 'blind' ECMP fail, and how can we shift the responsibility back into the network? Passage 6 lists CONGA's five design properties, P1–P5: section 3 asks you to argue each fork of Figure 1 with them.</p>
         </header>
         <div class="reading">
@@ -161,7 +161,7 @@
 
       <section id="watch" class="part panel" aria-labelledby="watch-title">
         <header class="section-head">
-          <div class="section-title-row"><h2 id="watch-title">2 · Watch</h2><span class="badge badge-gold">5 min</span></div>
+          <div class="section-title-row"><h2 id="watch-title">2 · Watch</h2><span class="badge badge-gold" data-minutes="watch">5 min</span></div>
           <p class="subtitle">Watch this short video overview that connects all the dots. Try to notice: how does the Leaf-to-Leaf feedback mechanism bypass the slow response times of a centralized controller, like the one we saw in Jupiter?</p>
         </header>
         <video class="watch-video" controls preload="metadata" playsinline aria-label="CONGA paper summary video">
@@ -173,7 +173,7 @@
       <section id="tutor" class="part panel" aria-labelledby="tutor-title">
         <header class="section-head">
           <div class="section-title-row">
-            <h2 id="tutor-title">3 · Path to CONGA</h2><span class="badge badge-gold">15 min</span>
+            <h2 id="tutor-title">3 · Path to CONGA</h2><span class="badge badge-gold" data-minutes="tutor">15 min</span>
             <span class="badge tutor-mode-badge" data-tutor-badge hidden>Tutor offline · guided mode</span>
           </div>
           <p class="subtitle">How do you design the perfect load balancer? It’s all about making the right trade-offs. Below is the design tree for CONGA (Figure 1). We will walk through it fork by fork. At each step, type your chosen branch into the chat and justify it using the paper's 5 key properties (P1–P5). The tutor will challenge your reasoning, reveal what the paper actually chose, and explain the costs of the alternative path.</p>
@@ -185,7 +185,7 @@
 
       <section id="lab" class="part panel" aria-labelledby="lab-title">
         <header class="section-head">
-          <div class="section-title-row"><h2 id="lab-title">4 · Asymmetry lab</h2><span class="badge badge-gold">12 min</span></div>
+          <div class="section-title-row"><h2 id="lab-title">4 · Asymmetry lab</h2><span class="badge badge-gold" data-minutes="lab">12 min</span></div>
           <p class="subtitle">Figures 2 and 3: split traffic over paths of unequal capacity, predict what each scheme delivers, then see why CONGA's global view wins and where static weights (WCMP) fail. A step gets its ✓ when you have checked its predictions and written its short answer; the lab is done when all three have one. The Sandbox is optional.</p>
         </header>
         <div class="lab" data-lab>
@@ -195,7 +195,7 @@
 
       <section id="questions" class="part panel" aria-labelledby="questions-title">
         <header class="section-head">
-          <div class="section-title-row"><h2 id="questions-title">5 · Questions</h2><span class="badge badge-gold">13 min</span></div>
+          <div class="section-title-row"><h2 id="questions-title">5 · Questions</h2><span class="badge badge-gold" data-minutes="questions">13 min</span></div>
           <p class="subtitle">6 self-check questions, use the Check button, the hints and feedback.</p>
         </header>
         <p class="quiz-intro">Before diving into the quiz, read these two advanced excerpts from Section 2 to understand the engineering choices behind CONGA (specifically addressing Figure 2 and the Leaf-to-Leaf mechanism). Then, test your knowledge with the chronological self-check questions below.</p>

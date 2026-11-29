@@ -159,3 +159,30 @@ export function scrollSpy(links, { line = 140 } = {}) {
   addEventListener("hashchange", onScroll);
   update();
 }
+
+// ---------- minutes: the section badges are the one source (check-fixes 1) ----------
+/** "7 min" -> 7; anything without a number -> null. */
+export function parseMinutes(text) {
+  const m = String(text ?? "").match(/(\d+)\s*min/);
+  return m ? Number(m[1]) : null;
+}
+
+/** [[sectionId, badgeText], …] -> { per: { id: minutes }, total } */
+export function minutesPlan(entries) {
+  const per = {};
+  for (const [id, text] of entries) {
+    const n = parseMinutes(text);
+    if (n != null) per[id] = n;
+  }
+  return { per, total: Object.values(per).reduce((a, b) => a + b, 0) };
+}
+
+/** Fill [data-minutes-for] and [data-minutes-total] from the section badges ([data-minutes]). */
+export function fillMinutes(root = document) {
+  const plan = minutesPlan([...root.querySelectorAll("[data-minutes]")].map((e) => [e.dataset.minutes, e.textContent]));
+  root.querySelectorAll("[data-minutes-for]").forEach((e) => {
+    const n = plan.per[e.dataset.minutesFor];
+    if (n != null) e.textContent = `${n} min`;
+  });
+  root.querySelectorAll("[data-minutes-total]").forEach((e) => { e.textContent = String(plan.total); });
+}

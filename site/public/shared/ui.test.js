@@ -23,3 +23,17 @@ test("at the bottom, a section named in the URL hash wins if it is on screen (a 
   assert.equal(at([-5000, -4000, -3000, -1500, -300, 380], { atBottom: true, hash: "read", inView: (id) => id !== "read" }), "submit", "hash section off screen: ignored");
   assert.equal(at([-5000, -4000, -3000, -1500, -300, 380], { atBottom: false, hash: "submit" }), "questions", "not at the bottom: the hash doesn't matter");
 });
+
+// check-fixes 1: the section badges are the one source of minutes; the intro chips and totals are filled from them
+import { parseMinutes, minutesPlan } from "./ui.js";
+test("parseMinutes: '7 min' -> 7; anything else -> null", () => {
+  assert.equal(parseMinutes("7 min"), 7);
+  assert.equal(parseMinutes(" 13 min "), 13);
+  assert.equal(parseMinutes("soon"), null);
+  assert.equal(parseMinutes(""), null);
+});
+test("minutesPlan: per-section minutes and their sum; a badge without a number is left out of both", () => {
+  assert.deepEqual(minutesPlan([["read", "7 min"], ["watch", "5 min"], ["tutor", "15 min"], ["lab", "12 min"], ["questions", "13 min"]]),
+    { per: { read: 7, watch: 5, tutor: 15, lab: 12, questions: 13 }, total: 52 });
+  assert.deepEqual(minutesPlan([["read", "7 min"], ["x", "?"]]), { per: { read: 7 }, total: 7 });
+});

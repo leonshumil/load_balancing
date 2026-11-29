@@ -2,7 +2,7 @@
 
 import { initTheme } from "../shared/theme.js";
 import { createProgress, trackTime } from "../shared/progress.js";
-import { scrollSpy } from "../shared/ui.js";
+import { scrollSpy, fillMinutes } from "../shared/ui.js";
 import { initTutor } from "./js/tutor/view.js";
 import { initRead, initWatch } from "./js/sections/view.js";
 import { initLab } from "./js/lab/view.js";
@@ -15,6 +15,7 @@ export const progress = createProgress({ ids: SECTIONS, storeKey: "hw:done" });
 
 export function initPage() {
   initTheme(document.querySelector(".theme-toggle"));
+  fillMinutes(); // the section badges are the one source of minutes; chips and totals follow them
   progress.start();
   trackTime({ storeKey: "hw:time" });
   const links = new Map([...document.querySelectorAll(".rail-btn[data-section]")].map((a) => [a.dataset.section, a]));
