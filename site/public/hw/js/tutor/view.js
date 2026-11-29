@@ -150,9 +150,9 @@ export function initTutor({ root, badge, progress }) {
   }
 
   // ---------- guided (fallback) mode ----------
-  /** New fork: fresh form; carry over a quick reply the student used on this fork before the tutor failed. */
+  /** New fork: a fresh, empty form (no branch preselected, not even a quick reply sent before the tutor failed). */
   function syncGuided(forkId) {
-    if (fb.forkId !== forkId) fb = { forkId, pick: M.guidedPick(state), props: new Set() };
+    if (fb.forkId !== forkId) fb = { forkId, pick: null, props: new Set() };
   }
 
   function guided(forkId) {
@@ -162,7 +162,13 @@ export function initTutor({ root, badge, progress }) {
       const r = M.fallbackAnswer(state, fb.pick, [...fb.props]);
       setState(r.state);
     } }, "Check");
-    const refresh = () => { check.disabled = !(fb.pick && fb.props.size >= 1 && fb.props.size <= 3); };
+    const why = h("span", { class: "guided-why", id: `guided-why-${forkId}`, "aria-live": "polite" });
+    check.setAttribute("aria-describedby", why.id);
+    const refresh = () => {
+      const c = M.guidedCheck({ pick: fb.pick, props: [...fb.props] });
+      check.disabled = !c.ok;
+      why.textContent = c.missing ?? "";
+    };
     const branches = h("div", {});
     chipRow(branches, f.options.map((o) => ({ id: o.id, label: o.label })), {
       selected: fb.pick, label: "Your branch", onSelect: (id) => { fb.pick = id; refresh(); renderTreePane(); },
@@ -183,7 +189,7 @@ export function initTutor({ root, badge, progress }) {
       offlineHint(),
       h("p", { class: "label" }, "1 · Your branch"), branches,
       h("p", { class: "label" }, "2 · Which properties support it? Choose 1 to 3"), props,
-      h("div", { class: "btn-row" }, check, h("button", { class: "btn btn-ghost", type: "button", onclick: () => showForkPassage(forkId) }, "Show the passage")),
+      h("div", { class: "btn-row" }, check, h("button", { class: "btn btn-ghost", type: "button", onclick: () => showForkPassage(forkId) }, "Show the passage"), why),
     );
   }
 

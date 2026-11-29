@@ -6,7 +6,7 @@ import { FORKS } from "../path/model.js";
 import {
   MAX_TURNS, initialState, start, currentForkId, addStudent, applyReply, revealCurrent, advance,
   fallbackAnswer, goOffline, goLive, historyFor, requestBody, treeView, nodeQuestion,
-  recap, propertiesUsed, isDone, restore, submission, guidedPick, propertyStatus,
+  recap, propertiesUsed, isDone, restore, submission, guidedCheck, propertyStatus,
 } from "./model.js";
 
 const reply = (over = {}) => ({ reply: "Why?", cites: [], detected_pick: null, properties_mentioned: [], ready_to_reveal: false, fallback: false, ...over });
@@ -227,39 +227,24 @@ test("submission: what Submit (step 07) sends: picks, properties, turns per fork
   assert.ok(!("messages" in sub));
 });
 
-// review 4 + review-2 P1-5: only a quick reply ("I'd pick X.") on this fork carries over to guided mode;
-// free text and the tutor's detected pick don't (they preselected "Per Flow" on F5 in a live walk)
-test("guidedPick: the branch from a quick reply on this fork, and nothing else", () => {
-  const fail = (s) => goOffline(s, "error");
-  assert.equal(guidedPick(fail(addStudent(live(), "I'd pick Distributed."))), "distributed", "quick reply");
-  assert.equal(guidedPick(fail(addStudent(live(), "centralized, because one view sees everything"))), null, "free text: no guess");
-  assert.equal(guidedPick(fail(live())), null, "nothing said yet");
-  assert.equal(guidedPick(fail(addStudent(live(), "Why?"))), null);
-  // the latest quick reply wins; later free text doesn't change it
-  let s = addStudent(addStudent(live(), "I'd pick Centralized."), "I'd pick Distributed.");
-  assert.equal(guidedPick(fail(addStudent(s, "hmm, maybe centralized after all"))), "distributed");
-  // a pick the tutor detected from free text is not a quick reply
-  s = applyReply(addStudent(live(), "the second one"), reply({ detected_pick: "centralized" })).state;
-  assert.equal(guidedPick(fail(s)), null);
-  // only this fork's messages count
-  const f2 = advance(revealCurrent(addStudent(live(), "I'd pick Distributed."), "button"));
-  assert.equal(currentForkId(f2), "F2");
-  assert.equal(guidedPick(fail(f2)), null);
-  assert.equal(guidedPick(fail(addStudent(f2, "I'd pick In-Network."))), "in-network");
+// check-fixes (2026-11-29): guided mode never preselects a branch. The tutor usually fails on the message the
+// student just sent, often a quick reply ("I'd pick Per Flow."), and F5 then opened with Per Flow pressed and
+// Check disabled for no visible reason. The form now starts empty, and a disabled Check says what is missing.
+test("guidedCheck: Check is ready with a branch and 1 to 3 properties; otherwise it says what is missing", () => {
+  assert.deepEqual(guidedCheck({ pick: null, props: [] }), { ok: false, missing: "Pick a branch and 1 to 3 properties to check." });
+  assert.deepEqual(guidedCheck({ pick: "per-flow", props: [] }), { ok: false, missing: "Choose 1 to 3 properties to check." });
+  assert.deepEqual(guidedCheck({ pick: null, props: ["P1"] }), { ok: false, missing: "Pick a branch to check." });
+  assert.deepEqual(guidedCheck({ pick: "per-flowlet", props: ["P1", "P2"] }), { ok: true, missing: null });
+  assert.equal(guidedCheck({ pick: "per-flowlet", props: ["P1", "P2", "P3"] }).ok, true);
 });
 
-test("guidedPick on F5: 'Per Flow' only from its own quick reply, never from text that mentions it", () => {
+test("guided mode after the tutor fails on a quick reply: the student's message stays in the chat; no model pick is kept", () => {
   let s = live();
   for (let i = 0; i < 4; i++) s = advance(revealCurrent(addStudent(s, "x"), "button"));
+  s = goOffline(addStudent(s, "I'd pick Per Flow."), "error");
   assert.equal(currentForkId(s), "F5");
-  assert.equal(guidedPick(addStudent(s, "I'd pick Per Flowlet (CONGA).")), "per-flowlet");
-  assert.equal(guidedPick(addStudent(s, "I'd pick Per Flow.")), "per-flow");
-  assert.equal(guidedPick(addStudent(s, "per flow is enough")), null);
-  assert.equal(guidedPick(addStudent(s, "flowlets, not per flow, because of P2")), null);
-  let s3 = live();
-  for (let i = 0; i < 2; i++) s3 = advance(revealCurrent(addStudent(s3, "x"), "button"));
-  assert.equal(guidedPick(addStudent(s3, "I'd pick Global, Congestion-Aware.")), "global");
-  assert.equal(guidedPick(addStudent(s3, "I'd pick Local (Stateless or Congestion-Aware).")), "local");
+  assert.equal(s.forks.F5.pick, null, "nothing picked on F5 until the student checks in the form");
+  assert.equal(s.messages.at(-1).text, "I'd pick Per Flow.");
 });
 
 // review 9: under the tree, only the state of each property: used, missed (a revealed fork relied on it

@@ -72,20 +72,15 @@ export const goOffline = (state, reason) => ({ ...clone(state), mode: "fallback"
 export const quickReplyText = (label) => `I'd pick ${label}.`;
 
 /**
- * The branch the student chose with a quick reply on the current fork, so guided mode can preselect
- * it after the tutor fails. Only quick replies count: free text and the tutor's detected pick don't
- * (a sentence that merely mentions "per flow" must not preselect Per Flow). null = no guess.
+ * Guided mode's Check: ready with a branch and 1 to 3 properties; otherwise the reason, shown next to it.
+ * The form never starts with a branch picked (check-fixes: a carried-over quick reply showed "Per Flow"
+ * pressed on F5 with Check disabled and no reason).
  */
-export function guidedPick(state) {
-  const id = currentForkId(state);
-  if (!id) return null;
-  const options = forkById(id).options;
-  const mine = state.messages.filter((m) => m.role === "student" && m.fork === id);
-  for (const m of mine.reverse()) {
-    const o = options.find((x) => m.text.trim() === quickReplyText(x.label));
-    if (o) return o.id;
-  }
-  return null;
+export function guidedCheck({ pick, props }) {
+  const n = props.length;
+  const okProps = n >= 1 && n <= 3;
+  if (pick && okProps) return { ok: true, missing: null };
+  return { ok: false, missing: !pick && !okProps ? "Pick a branch and 1 to 3 properties to check." : !pick ? "Pick a branch to check." : "Choose 1 to 3 properties to check." };
 }
 export const goLive = (state) => ({ ...clone(state), mode: "live", offline: null });
 
