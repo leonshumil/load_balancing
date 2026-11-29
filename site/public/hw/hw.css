@@ -380,7 +380,6 @@ textarea.input { resize: vertical; width: 100%; }
 .lab-seg-btn:hover:not(:disabled) { color: var(--text); }
 .lab-seg-btn[aria-pressed="true"] { background: var(--violet); color: var(--on-accent); }
 .lab-seg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-.lab-seg-pick { border: 1px solid var(--border); background: var(--bg); }
 .lab-graph-wrap { position: relative; }
 .lab-graph { background: var(--panel-raised); border-radius: var(--radius-md); padding: 6px; }
 .lab-hint { margin: 0; color: var(--muted); font-size: 0.82rem; }
@@ -428,7 +427,7 @@ textarea.input { resize: vertical; width: 100%; }
 
 .lab-card { background: var(--panel-raised); border-radius: var(--radius-md); padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .lab-card .label { margin: 0; }
-.lab-card-hidden, .lab-you { margin: 0; color: var(--muted); font-size: 0.88rem; }
+.lab-card-hidden { margin: 0; color: var(--muted); font-size: 0.88rem; }
 .lab-big { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; font-variant-numeric: tabular-nums; }
 .lab-big-num { font-size: 2.6rem; font-weight: 700; line-height: 1; }
 .lab-big-of { color: var(--muted); font-weight: 600; }
@@ -455,7 +454,6 @@ textarea.input { resize: vertical; width: 100%; }
 .lab-split { display: flex; flex-direction: column; gap: 4px; }
 .lab-split-row { display: grid; grid-template-columns: 26px 1fr 26px; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 600; }
 .lab-split-val { color: var(--muted); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-.lab-trace .area-chart { max-height: 120px; }
 
 .lab-below:empty { display: none; }
 /* the step's written question: a card that stands out from the graph and the results */
