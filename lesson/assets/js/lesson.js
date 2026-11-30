@@ -53,7 +53,9 @@ var PAGES = [
       a.href = href;
       if (rel) a.rel = rel;
     } else {
-      a.setAttribute("aria-disabled", "true");
+      a.classList.add("is-gone");
+      a.setAttribute("aria-hidden", "true");
+      a.tabIndex = -1;
     }
     return a;
   }

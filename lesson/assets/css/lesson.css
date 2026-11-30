@@ -168,7 +168,8 @@ h2 { font-size: 1.4rem; }
   cursor: pointer;
 }
 .btn:hover { border-color: var(--muted); color: var(--text); }
-.btn[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+/* prev on p1 / next on p9: hidden (L5), but keeps its space so the other buttons don't move */
+.btn.is-gone { visibility: hidden; }
 .btn-icon { padding: 0.4em; width: 2em; height: 2em; }
 .btn-icon svg { width: 1.1em; height: 1.1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
