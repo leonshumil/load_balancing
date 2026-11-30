@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=STIX+Two+Text:wght@400;700&display=swap">
   <link rel="stylesheet" href="assets/css/lesson.css">
   <script src="assets/js/lesson.js" defer></script>
-  <title>The video · CONGA lesson</title>
+  <title>Class Discussion: CONGA's Design Space · CONGA lesson</title>
 </head>
 <body data-page="p2">
   <div class="page">
@@ -18,13 +18,59 @@
     <header id="topbar"></header>
 
     <div class="title-block">
-      <h1>The video</h1>
-      <p class="goal">Watch, then name one thing you noticed.</p>
+      <h1>Class Discussion: CONGA's Design Space</h1>
+      <p class="goal">Quick Figure 1 icebreaker from the homework before diving into the mechanisms.</p>
     </div>
 
     <main class="flow">
-<figure class="slot slot-hero" data-type="video" data-src="assets/video/lesson-video.mp4" data-caption="Lesson video"></figure>
-<div class="prompt-box"><p class="label">Prompt</p><p class="prompt-text">One thing you noticed?</p></div>
+      <div class="ice-grid">
+        <article class="ice-card">
+          <div class="ice-card-head">
+            <span class="badge badge-violet">Q1</span>
+            <h2 class="ice-topic">Per-Packet vs. Flowlet</h2>
+          </div>
+          <p class="ice-q">Figure 1 says "Per Packet" is optimal. Why didn't CONGA use it? What breaks if we send packets out of order?</p>
+          <div class="ice-actions">
+            <button class="btn hint-toggle" type="button" data-hint-toggle aria-expanded="false" aria-controls="hint-q1">Reveal Hint</button>
+          </div>
+          <div class="ice-hint" id="hint-q1" hidden>
+            TCP treats out-of-order packets (3 duplicate ACKs) as packet loss, triggering fast retransmit and shrinking its congestion window. Flowlets wait for an inactivity gap larger than the path latency difference so packets arrive in order without modifying TCP.
+          </div>
+        </article>
+
+        <article class="ice-card">
+          <div class="ice-card-head">
+            <span class="badge badge-violet">Q2</span>
+            <h2 class="ice-topic">Centralized vs. Distributed</h2>
+          </div>
+          <p class="ice-q">A central controller knows everything. Why does Figure 1 say it is "slow to react" for Datacenters?</p>
+          <div class="ice-actions">
+            <button class="btn hint-toggle" type="button" data-hint-toggle aria-expanded="false" aria-controls="hint-q2">Reveal Hint</button>
+          </div>
+          <div class="ice-hint" id="hint-q2" hidden>
+            Datacenter traffic is bursty and most flows finish in microseconds to milliseconds. Gathering global stats, computing a schedule, and pushing rules from a central controller takes tens to hundreds of milliseconds — too slow for RTT-timescale bursts.
+          </div>
+        </article>
+
+        <article class="ice-card">
+          <div class="ice-card-head">
+            <span class="badge badge-violet">Q3</span>
+            <h2 class="ice-topic">Network vs. Servers</h2>
+          </div>
+          <p class="ice-q">Why is it better to put the load-balancing logic in the switches rather than on the servers (Host-Based)?</p>
+          <div class="ice-actions">
+            <button class="btn hint-toggle" type="button" data-hint-toggle aria-expanded="false" aria-controls="hint-q3">Reveal Hint</button>
+          </div>
+          <div class="ice-hint" id="hint-q3" hidden>
+            In multi-tenant public clouds, network operators don't control tenant VMs or their TCP stacks (making MPTCP hard to deploy), and high-performance storage/AI apps often bypass the kernel. In-network load balancing works transparently for every host.
+          </div>
+        </article>
+      </div>
+
+      <div class="prompt-box">
+        <p class="label">Class Takeaway</p>
+        <textarea class="prompt-input" rows="2" placeholder="What's your take?..." aria-label="Class discussion prompt"></textarea>
+      </div>
     </main>
   </div>
 </body>

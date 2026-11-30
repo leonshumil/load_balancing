@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* theme before first paint: ?theme=light|dark, else the saved choice, else dark */try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("lesson-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=STIX+Two+Text:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/css/lesson.css">
+  <script src="assets/js/lesson.js" defer></script>
+  <title>ASIC implementation (§4) · CONGA lesson</title>
+</head>
+<body data-page="p5b">
+  <div class="page">
+    <!-- rendered from PAGES by lesson.js (renderTopbar) -->
+    <header id="topbar"></header>
+
+    <div class="title-block">
+      <h1>ASIC implementation (§4)</h1>
+      <p class="goal">All of CONGA's switch logic in silicon — under 2% die area.</p>
+    </div>
+
+    <main class="flow">
+<!-- passage D7 -->
+<section class="reading-card" data-passage="D7"><h2 class="card-label">§4 Implementation</h2><div class="reading-text"><p>CONGA has been implemented in custom switching ASICs for a major datacenter fabric product line. The implementation includes ASICs for both the leaf and spine nodes. The Leaf ASIC implements flowlet detection, congestion metric tables, DREs, and the leaf-to-leaf feedback mechanism. The Spine ASIC implements the DRE and its associated congestion marking mechanism. The ASICs provide state-of-the-art switching capacities. For instance, the Leaf ASIC has a non-blocking switching capacity of 960Gbps in 28nm technology. CONGA’s implementation requires roughly <mark>2.4M gates and 2.8Mbits of memory</mark> in the Leaf ASIC, and consumes <mark>negligible die area (&lt; 2%)</mark>.</p></div></section>
+<!-- /passage -->
+<figure class="slot" data-type="image" data-src="assets/img/p5-asic.png" data-caption="ASIC / hardware"></figure>
+    </main>
+  </div>
+</body>
+</html>

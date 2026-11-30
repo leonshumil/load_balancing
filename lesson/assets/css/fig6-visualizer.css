@@ -1,0 +1,629 @@
+/* Interactive Figure 6: CONGA system diagram visualizer.
+   Scoped under .fig6-viz; uses lesson.css design tokens so dark and light themes both work. */
+
+.fig6-viz {
+  max-width: var(--media-max);
+  background: linear-gradient(180deg, var(--panel) 55%, var(--panel-grad) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem 1.1rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+[data-theme="light"] .fig6-viz {
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+/* ---------- header + step pills ---------- */
+.fig6-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+}
+.fig6-head-title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+.fig6-head-title h2 {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.fig6-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+.fig6-step-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.32em 0.65em;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--panel-raised);
+  color: var(--muted);
+  font: 600 0.65rem/1.2 var(--font);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.fig6-step-pill:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+.fig6-step-pill.is-active {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: var(--on-accent);
+}
+.fig6-step-pill.is-done:not(.is-active) {
+  border-color: var(--violet-soft);
+  color: var(--text);
+}
+
+/* ---------- SVG canvas ---------- */
+.fig6-stage {
+  margin-top: 0.85rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.5rem;
+  overflow: hidden;
+}
+[data-theme="light"] .fig6-stage {
+  background: #FAF9FE;
+}
+.fig6-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  font-family: var(--font);
+}
+
+/* SVG component colors via CSS variables */
+.fig6-viz {
+  --viz-blue: #3B82F6;
+  --viz-blue-fill: rgba(59, 130, 246, 0.2);
+  --viz-red: #F43F5E;
+  --viz-red-fill: rgba(244, 63, 94, 0.2);
+  --viz-amber: #F59E0B;
+  --viz-amber-fill: rgba(245, 158, 11, 0.22);
+  --viz-green: #22C55E;
+  --viz-green-fill: rgba(34, 197, 94, 0.22);
+  --viz-cloud-fill: #1A1924;
+  --viz-leaf-fill: #16151E;
+  --viz-table-bg: #121118;
+  --viz-cell-bg: #1D1B26;
+}
+[data-theme="light"] .fig6-viz {
+  --viz-blue: #2563EB;
+  --viz-blue-fill: rgba(37, 99, 235, 0.14);
+  --viz-red: #E11D48;
+  --viz-red-fill: rgba(225, 29, 72, 0.14);
+  --viz-amber: #D97706;
+  --viz-amber-fill: rgba(217, 119, 6, 0.16);
+  --viz-green: #15803D;
+  --viz-green-fill: rgba(21, 128, 61, 0.16);
+  --viz-cloud-fill: #F3F1FB;
+  --viz-leaf-fill: #FFFFFF;
+  --viz-table-bg: #F6F5FA;
+  --viz-cell-bg: #ECEAF4;
+}
+
+.fig6-cloud {
+  fill: var(--viz-cloud-fill);
+  stroke: var(--border);
+  stroke-width: 2;
+  transition: stroke 0.3s ease;
+}
+.fig6-leaf-box {
+  fill: var(--viz-leaf-fill);
+  stroke: var(--border);
+  stroke-width: 2;
+  transition: stroke 0.3s ease, filter 0.3s ease;
+}
+.fig6-leaf-box.is-focus {
+  stroke: var(--violet-soft);
+}
+
+.fig6-node-title {
+  fill: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+.fig6-node-sub {
+  fill: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.fig6-label {
+  fill: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+.fig6-label-strong {
+  fill: var(--text);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.fig6-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tables inside Leaf A and Leaf B */
+.fig6-table-wrap {
+  transition: filter 0.3s ease, opacity 0.3s ease;
+}
+.fig6-table-frame {
+  fill: var(--viz-table-bg);
+  stroke: var(--border);
+  stroke-width: 1.5;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease, fill 0.3s ease;
+}
+.fig6-table-wrap.is-highlight .fig6-table-frame {
+  stroke: var(--violet-soft);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 8px var(--violet-fill));
+}
+.fig6-table-wrap.is-highlight-gold .fig6-table-frame {
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 8px rgba(245, 197, 66, 0.35));
+}
+
+.fig6-cell {
+  fill: var(--viz-cell-bg);
+  stroke: var(--border);
+  stroke-width: 1;
+  transition: fill 0.25s ease, stroke 0.25s ease;
+}
+.fig6-cell-text {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: fill 0.25s ease;
+}
+.fig6-cell.is-updated {
+  fill: var(--viz-amber-fill);
+  stroke: var(--gold);
+  stroke-width: 2;
+}
+.fig6-cell-text.is-updated {
+  fill: var(--gold-text);
+}
+.fig6-cell.is-chosen {
+  fill: var(--viz-green-fill);
+  stroke: var(--viz-green);
+  stroke-width: 2;
+}
+.fig6-cell-text.is-chosen {
+  fill: var(--viz-green);
+}
+
+/* Diamond LB Decision */
+.fig6-diamond-shape {
+  fill: var(--panel-raised);
+  stroke: var(--border);
+  stroke-width: 2;
+  transition: fill 0.3s ease, stroke 0.3s ease, filter 0.3s ease;
+}
+.fig6-diamond.is-highlight .fig6-diamond-shape {
+  fill: var(--violet-fill);
+  stroke: var(--violet-soft);
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 10px var(--violet-fill));
+}
+.fig6-diamond-text {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* Links & uplinks */
+.fig6-link {
+  fill: none;
+  stroke: var(--border);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  transition: stroke 0.3s ease, stroke-width 0.3s ease;
+}
+.fig6-link-dashed {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+  opacity: 0.7;
+}
+.fig6-link.is-active-blue {
+  stroke: var(--viz-blue);
+  stroke-width: 3.5;
+  opacity: 0.85;
+}
+.fig6-link.is-active-red {
+  stroke: var(--viz-red);
+  stroke-width: 3.5;
+  opacity: 0.85;
+}
+.fig6-link.is-chosen-uplink {
+  stroke: var(--viz-green);
+  stroke-width: 4.5;
+  animation: fig6-pulse-uplink 1.2s ease-in-out infinite;
+}
+
+@keyframes fig6-pulse-uplink {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 6px var(--viz-green-fill)); }
+  50%      { opacity: 0.55; filter: drop-shadow(0 0 2px var(--viz-green-fill)); }
+}
+
+/* DRE Gauge icons */
+.fig6-dre-body {
+  fill: var(--panel-raised);
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  transition: fill 0.25s ease, stroke 0.25s ease, filter 0.25s ease;
+}
+.fig6-dre-arc {
+  fill: none;
+  stroke: var(--violet-soft);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+.fig6-dre-needle {
+  stroke: var(--gold);
+  stroke-width: 2;
+  stroke-linecap: round;
+  transition: transform 0.3s ease;
+}
+.fig6-dre-val {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.fig6-dre.is-flashing .fig6-dre-body {
+  fill: var(--viz-amber-fill);
+  stroke: var(--gold);
+  stroke-width: 2.2;
+  animation: fig6-flash-dre 0.55s ease-in-out infinite alternate;
+}
+.fig6-dre.is-flashing .fig6-dre-val {
+  fill: var(--gold-text);
+}
+.fig6-dre.is-checked .fig6-dre-body {
+  fill: var(--violet-fill);
+  stroke: var(--violet-soft);
+  stroke-width: 2;
+}
+.fig6-dre.is-best .fig6-dre-body {
+  fill: var(--viz-green-fill);
+  stroke: var(--viz-green);
+  stroke-width: 2.2;
+}
+
+@keyframes fig6-flash-dre {
+  from { filter: drop-shadow(0 0 2px rgba(245, 197, 66, 0.3)); }
+  to   { filter: drop-shadow(0 0 12px rgba(245, 197, 66, 0.95)); }
+}
+
+/* Moving packets */
+.fig6-pkt {
+  transition: opacity 0.2s ease;
+}
+.fig6-pkt-box-blue {
+  fill: var(--viz-blue);
+  stroke: #FFFFFF;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 4px 10px rgba(59, 130, 246, 0.5));
+}
+.fig6-pkt-box-red {
+  fill: var(--viz-red);
+  stroke: #FFFFFF;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 4px 10px rgba(244, 63, 94, 0.5));
+}
+.fig6-pkt-box-green {
+  fill: var(--viz-green);
+  stroke: #FFFFFF;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 4px 10px rgba(34, 197, 94, 0.5));
+}
+.fig6-pkt-title {
+  fill: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.fig6-pkt-meta {
+  fill: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+/* Min-Max decision pill in Step 4 */
+.fig6-decision-pill rect {
+  fill: var(--panel-raised);
+  stroke: var(--viz-green);
+  stroke-width: 1.5;
+}
+.fig6-decision-pill text {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+/* ---------- control panel ---------- */
+.fig6-controls {
+  margin-top: 0.85rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+@media (max-width: 820px) {
+  .fig6-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.fig6-copy {
+  display: grid;
+  gap: 0.3rem;
+}
+.fig6-step-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.fig6-step-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.fig6-step-desc {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 72ch;
+}
+[data-theme="light"] .fig6-step-desc {
+  color: var(--text);
+}
+
+.fig6-btns {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+.fig6-btn-primary {
+  background: var(--violet);
+  border-color: var(--violet);
+  color: var(--on-accent);
+}
+.fig6-btn-primary:hover {
+  background: var(--violet-soft);
+  border-color: var(--violet-soft);
+  color: var(--on-accent);
+}
+.fig6-btn-pause.is-paused {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--gold-ink);
+}
+.fig6-btns .btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Global pause freezes SVG/CSS animations cleanly alongside rAF */
+.fig6-viz.is-paused * {
+  animation-play-state: paused !important;
+}
+
+/* ---------- Step 4: Min-Max Calculation Bubble ---------- */
+.fig6-calc-card {
+  fill: var(--panel-raised);
+  stroke: var(--violet-soft);
+  stroke-width: 2;
+  filter: drop-shadow(0 8px 20px rgba(0, 0, 0, 0.45));
+}
+[data-theme="light"] .fig6-calc-card {
+  fill: #FFFFFF;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.14));
+}
+.fig6-calc-head {
+  fill: var(--violet-soft);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+[data-theme="light"] .fig6-calc-head {
+  fill: var(--violet);
+}
+.fig6-calc-line {
+  fill: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+}
+.fig6-calc-line-win {
+  fill: var(--viz-green);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.fig6-winner-check {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fig6-pulse-check 1.2s ease-in-out infinite;
+}
+@keyframes fig6-pulse-check {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 4px var(--viz-green-fill)); }
+  50%      { transform: scale(1.16); filter: drop-shadow(0 0 10px var(--viz-green)); }
+}
+
+/* ---------- Step 5: Path tags, T_fl toggle, bursts & congestion ---------- */
+.fig6-path-tag rect {
+  fill: var(--panel-raised);
+  stroke: var(--border);
+  stroke-width: 1.5;
+}
+.fig6-path-tag text {
+  fill: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+.fig6-path-tag.is-p2 rect { stroke: var(--viz-green); }
+.fig6-path-tag.is-p2 text { fill: var(--viz-green); }
+.fig6-path-tag.is-p1 rect { stroke: var(--viz-blue); }
+.fig6-path-tag.is-p1 text { fill: var(--viz-blue); }
+.fig6-path-tag.is-congested rect { stroke: var(--viz-red); fill: var(--viz-red-fill); }
+.fig6-path-tag.is-congested text { fill: var(--viz-red); }
+
+.fig6-link.is-congested {
+  stroke: var(--viz-red);
+  stroke-width: 4.5;
+  animation: fig6-pulse-congested 0.9s ease-in-out infinite;
+}
+@keyframes fig6-pulse-congested {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 7px var(--viz-red-fill)); }
+  50%      { opacity: 0.6; filter: drop-shadow(0 0 2px var(--viz-red-fill)); }
+}
+
+.fig6-burst-pkt rect {
+  stroke: #FFFFFF;
+  stroke-width: 1.2;
+}
+.fig6-burst-pkt.is-f1 rect { fill: var(--viz-green); }
+.fig6-burst-pkt.is-f2 rect { fill: var(--viz-blue); }
+.fig6-burst-pkt.is-bad rect { fill: var(--viz-red); }
+.fig6-burst-pkt text {
+  fill: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.fig6-gap-tag rect {
+  fill: var(--panel-raised);
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.fig6-gap-tag text {
+  fill: var(--gold-text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.fig6-queue-frame {
+  fill: var(--viz-table-bg);
+  stroke: var(--viz-red);
+  stroke-width: 1.5;
+}
+.fig6-queue-fill {
+  fill: var(--viz-red);
+}
+.fig6-warn-badge {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fig6-pulse-warn 0.85s ease-in-out infinite;
+}
+.fig6-warn-badge rect {
+  fill: var(--viz-red);
+  stroke: #FFFFFF;
+  stroke-width: 1.4;
+}
+.fig6-warn-badge text {
+  fill: #FFFFFF;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+@keyframes fig6-pulse-warn {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 2px 8px rgba(244, 63, 94, 0.55)); }
+  50%      { transform: scale(1.05); filter: drop-shadow(0 2px 14px rgba(244, 63, 94, 0.95)); }
+}
+
+/* Step 5 T_fl toggle row inside control panel */
+.fig6-tfl-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  padding-top: 0.65rem;
+  border-top: 1px dashed var(--border);
+}
+.fig6-tfl-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.fig6-tfl-toggle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  padding: 0.22rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+.fig6-tfl-btn {
+  padding: 0.36em 0.78em;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.72rem/1.2 var(--font);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.fig6-tfl-btn:hover { color: var(--text); }
+.fig6-tfl-btn.is-active.is-optimal {
+  background: var(--viz-green-fill);
+  border-color: var(--viz-green);
+  color: var(--viz-green);
+}
+.fig6-tfl-btn.is-active.is-bad {
+  background: var(--viz-red-fill);
+  border-color: var(--viz-red);
+  color: var(--viz-red);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fig6-link.is-chosen-uplink,
+  .fig6-dre.is-flashing .fig6-dre-body,
+  .fig6-winner-check,
+  .fig6-link.is-congested,
+  .fig6-warn-badge {
+    animation: none;
+  }
+}

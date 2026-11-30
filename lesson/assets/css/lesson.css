@@ -391,6 +391,74 @@ details.reading-card[open] > summary { margin-bottom: 0.6rem; }
   border-radius: var(--radius-md);
 }
 .prompt-text { margin: 0.3rem 0 0; font-size: 1.5rem; font-weight: 700; }
+.prompt-input {
+  width: 100%;
+  margin-top: 0.55rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--panel-raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font: 500 0.95rem/1.45 var(--font);
+  resize: vertical;
+}
+.prompt-input::placeholder { color: var(--muted); }
+.prompt-input:focus { outline: 2px solid var(--violet-soft); outline-offset: 2px; border-color: var(--violet-soft); }
+
+/* ---------- p2: class discussion icebreaker cards ---------- */
+.ice-grid {
+  display: grid;
+  gap: 1.1rem;
+  max-width: var(--media-max);
+}
+.ice-card {
+  background: linear-gradient(180deg, var(--panel) 55%, var(--panel-grad) 100%);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--violet);
+  border-radius: var(--radius-md);
+  padding: 1.05rem 1.25rem;
+}
+.ice-card-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+.ice-topic {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.ice-q {
+  margin: 0.5rem 0 0;
+  font-size: 1.05rem;
+  line-height: 1.45;
+  color: var(--text);
+}
+.ice-actions { margin-top: 0.7rem; }
+.hint-toggle {
+  font-size: 0.72rem;
+  padding: 0.35em 0.75em;
+  border-color: var(--border);
+}
+.hint-toggle:hover { border-color: var(--gold); color: var(--gold-text); }
+.hint-toggle[aria-expanded="true"] {
+  border-color: var(--gold);
+  background: rgba(245, 197, 66, 0.14);
+  color: var(--gold-text);
+}
+.ice-hint {
+  margin-top: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text);
+}
 
 /* ---------- reading zoom (L7) ---------- */
 .reading-card.is-zoomable { cursor: zoom-in; }

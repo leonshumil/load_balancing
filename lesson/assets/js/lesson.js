@@ -5,11 +5,12 @@
 /* Single source of truth for the 9 parts (specs/lesson/00-context.md, "Pages"). */
 var PAGES = [
   { id: "p1", file: "p1-why-conga.html",        title: "Why CONGA?",                               session: 1, lead: "A",   min: 10 },
-  { id: "p2", file: "p2-video.html",            title: "The video",                                session: 1, lead: "B",   min: 7 },
-  { id: "p3", file: "p3-why-local-isnt-enough.html", title: "Figures 2 + 3: why local isn't enough", session: 1, lead: "B", min: 16 },
-  { id: "p4", file: "p4-reading-design.html",   title: "Reading: leaf-to-leaf + flowlets (§2.5, §2.6)", session: 1, lead: "A", min: 12 },
-  { id: "p5", file: "p5-smart-switch.html",     title: "The smart switch: design + ASIC (§3, §4)", session: 2, lead: "A",   min: 6 },
-  { id: "p6", file: "p6-evaluation.html",       title: "Evaluation",                               session: 2, lead: "B",   min: 14 },
+  { id: "p2", file: "p2-video.html",            title: "Class Discussion: CONGA's Design Space",        session: 1, lead: "B",   min: 5 },
+  { id: "p3", file: "p3-why-local-isnt-enough.html", title: "Figures 2 + 3: why local isn't enough", session: 1, lead: "B", min: 12 },
+  { id: "p4", file: "p4-reading-design.html",   title: "Reading: leaf-to-leaf + flowlets (§2.5, §2.6)", session: 1, lead: "A", min: 10 },
+  { id: "p5",  file: "p5-smart-switch.html",   title: "The smart switch: design (§3)", session: 1, lead: "A",   min: 10 },
+  { id: "p5b", file: "p5b-implementation.html", title: "ASIC implementation (§4)",     session: 2, lead: "A",   min: 2 },
+  { id: "p6", file: "p6-evaluation.html",       title: "Evaluation",                               session: 2, lead: "B",   min: 20 },
   { id: "p7", file: "p7-price-of-anarchy.html", title: "Price of Anarchy",                         session: 2, lead: "A",   min: 10 },
   { id: "p8", file: "p8-ai-training.html",      title: "Related: load balancing for AI training",  session: 2, lead: "B",   min: 8 },
   { id: "p9", file: "p9-discussion.html",       title: "Discussion + takeaways",                   session: 2, lead: "A+B", min: 10 }
@@ -389,6 +390,21 @@ var PAGES = [
     });
   }
 
+  function initHints() {
+    Array.prototype.forEach.call(document.querySelectorAll("button[data-hint-toggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("aria-controls");
+        var box = id ? document.getElementById(id) : null;
+        if (!box) return;
+        var show = box.hasAttribute("hidden");
+        if (show) box.removeAttribute("hidden");
+        else box.setAttribute("hidden", "");
+        btn.setAttribute("aria-expanded", String(show));
+        btn.textContent = show ? "Hide Hint" : "Reveal Hint";
+      });
+    });
+  }
+
   function init() {
     renderTopbar();
     renderIndex();
@@ -399,6 +415,7 @@ var PAGES = [
     });
     document.addEventListener("keydown", onKey);
     initReader();
+    initHints();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
