@@ -1,7 +1,7 @@
 /* Lesson site script. A classic script (not an ES module), so index.html also works
    when opened straight from disk (file://).
-   L1: the PAGES list, the top bar and the index agenda.
-   L4 adds keyboard nav, the running timer and media slot filling. */
+   L1: the PAGES list, the top bar and the index agenda. L2: media slot filling.
+   L4 adds keyboard nav and the running timer. */
 
 /* Single source of truth for the 9 parts (specs/lesson/00-context.md, "Pages"). */
 var PAGES = [
@@ -121,9 +121,39 @@ var PAGES = [
     }));
   }
 
+  /* Media slots: <figure class="slot" data-type="video|image" data-src="assets/..." data-caption="...">.
+     Fills the figure; if the file is missing, shows a dashed box with the expected path. */
+  function showMissing(fig, src, caption) {
+    fig.classList.remove("is-filled");
+    fig.classList.add("is-missing");
+    fig.replaceChildren(el("div", { class: "slot-missing" }, [
+      el("span", { text: (caption ? caption + " · " : "") + "file not added yet" }),
+      el("span", { class: "slot-path", text: src })
+    ]));
+  }
+
+  function fillSlot(fig) {
+    var src = fig.getAttribute("data-src");
+    var type = fig.getAttribute("data-type");
+    var caption = fig.getAttribute("data-caption") || "";
+    if (!src) return;
+    var media;
+    if (type === "video") {
+      media = el("video", { controls: "", preload: "metadata", playsinline: "" });
+    } else {
+      media = el("img", { alt: caption, decoding: "async" });
+    }
+    media.addEventListener("error", function () { showMissing(fig, src, caption); });
+    media.src = src;
+    fig.classList.add("is-filled");
+    fig.replaceChildren(media);
+    if (caption) fig.appendChild(el("figcaption", { text: caption }));
+  }
+
   function init() {
     renderTopbar();
     renderIndex();
+    Array.prototype.forEach.call(document.querySelectorAll("figure.slot[data-src]"), fillSlot);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

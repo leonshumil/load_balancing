@@ -280,7 +280,81 @@ details.reading-card[open] > summary { margin-bottom: 0.5rem; }
   text-align: center;
 }
 .slot[data-type="video"].is-missing { aspect-ratio: 16 / 9; min-height: 0; }
+.slot-missing { display: grid; gap: 0.3rem; justify-items: center; }
 .slot .slot-path { color: var(--gold); word-break: break-all; }
+
+/* ---------- p2: one wide column, big video, prompt box ---------- */
+.lesson-body.is-single { grid-template-columns: minmax(0, 1fr); }
+.lesson-body.is-single .col-media { position: static; }
+.slot-hero { width: min(100%, calc((100vh - 23rem) * 16 / 9)); margin: 0 auto; }
+.prompt-box {
+  width: min(100%, calc((100vh - 23rem) * 16 / 9));
+  margin: 0 auto;
+  padding: 1rem 1.3rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--gold);
+  border-radius: var(--radius-md);
+}
+.prompt-text { margin: 0.3rem 0 0; font-size: 1.5rem; font-weight: 700; }
+
+/* ---------- p3: fits one screen (1920x1080); three group cards, text scrolls inside ---------- */
+.fit-screen .page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 1rem;
+}
+.fit-screen .topbar { margin-bottom: 0.9rem; }
+.fit-screen .title-block { margin-bottom: 0.9rem; }
+.fit-screen h1 { font-size: 1.8rem; }
+.fit-screen .goal { margin-top: 0.35rem; }
+
+.groups {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.group-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.9rem;
+  background: linear-gradient(180deg, var(--panel) 55%, var(--panel-grad) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.group-head { display: flex; align-items: baseline; gap: 0.6rem; margin-bottom: 0.7rem; }
+.group-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: grid;
+  gap: 0.8rem;
+  align-content: start;
+  padding: 0.1rem 0.35rem 0.4rem 0.1rem;
+  scrollbar-color: var(--muted) transparent;
+}
+.group-scroll .reading-text { font-size: max(20px, 0.9rem); }
+.report-box {
+  flex: none;
+  margin: 0.8rem 0 0;
+  padding: 0.55rem 0.8rem;
+  border: 1px dashed var(--gold);
+  border-radius: var(--radius-sm);
+  color: var(--gold);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* ---------- p4: two rows (reading | media), then the board sketch ---------- */
+.rows { display: grid; gap: 2rem; }
+.row-head { grid-column: 1 / -1; font-size: 1.3rem; }
+.rows .lesson-body { row-gap: 0.8rem; }
+.rows .col-media { position: static; }
+.board-row .slot { max-width: 55%; }
 
 /* ---------- index: agenda ---------- */
 .agenda-head { margin: 1.6rem 0 2rem; }
