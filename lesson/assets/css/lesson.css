@@ -1,0 +1,345 @@
+/* Lesson site (in-class, projector, localhost only).
+   Design values are COPIED from the homework site, never linked:
+     colors, radius, fonts   site/public/shared/tokens.css
+     panel, badge, btn, slot site/public/shared/ui.css
+     type scale, .label      site/public/shared/base.css
+     paper reading card, mark site/public/hw/hw.css (.passage, .passage-text mark)
+   Dark only: the projector is the target. Base font >= 20px. */
+
+/* ---------- tokens (from site/public/shared/tokens.css, dark theme) ---------- */
+:root {
+  --bg: #0A0A0C;
+  --panel: #16151B;
+  --panel-grad: #1D1628;
+  --panel-raised: #1F1D26;
+  --border: #24222C;
+  --text: #F4F4F6;
+  --muted: #8B8A96;
+  --violet: #8B5CF6;
+  --violet-soft: #A78BFA;
+  --violet-fill: rgba(139, 92, 246, 0.22);
+  --lavender: #E6DAFE;
+  --lavender-ink: #1B1530;
+  --gold: #F5C542;
+  --gold-ink: #1A1405;
+  --ok: #22C55E;
+  --bad: #F43F5E;
+  --on-accent: #FFFFFF;
+
+  /* reading "paper" cards (tokens.css) */
+  --paper: #FFFEF6;
+  --paper-ink: #141414;
+  --paper-muted: #77756C;
+  --paper-rule: #D9D6C6;
+  --paper-accent: #2F8F6B;
+  --paper-shadow: rgba(0, 0, 0, 0.22);
+  --highlight: #FFE27A;
+
+  /* shape (tokens.css) */
+  --radius: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  /* type (tokens.css) */
+  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: "STIX Two Text", "Latin Modern Roman", "Times New Roman", Times, serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+
+  /* lesson layout */
+  --gap: 1.2rem;
+  --page-max: 1760px;
+
+  color-scheme: dark;
+}
+
+/* ---------- base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+/* projector-first: never below 20px, grows a little on wide screens (24px at 1920) */
+html {
+  font-size: clamp(20px, 1.25vw, 28px);
+  background: var(--bg);
+  color: var(--text);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  font-family: var(--font);
+  line-height: 1.5;
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--violet-soft); text-underline-offset: 0.15em; }
+a:hover { color: var(--text); }
+:focus-visible { outline: 3px solid var(--violet-soft); outline-offset: 3px; }
+[hidden] { display: none !important; }
+
+h1, h2, h3 { font-weight: 700; line-height: 1.15; letter-spacing: -0.015em; margin: 0; }
+h1 { font-size: 2.2rem; }
+h2 { font-size: 1.4rem; }
+h3 { font-size: 1.1rem; }
+
+/* small grey uppercase label (base.css .label) */
+.label {
+  margin: 0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.muted { color: var(--muted); }
+
+.page {
+  max-width: var(--page-max);
+  margin: 0 auto;
+  padding: 1rem 1.6rem 2rem;
+}
+
+/* ---------- badges (ui.css .badge) ---------- */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25em;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  font: 600 0.75rem/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background: var(--panel-raised);
+  color: var(--text);
+}
+.badge-gold { background: var(--gold); color: var(--gold-ink); }
+.badge-violet { background: var(--violet); color: var(--on-accent); }
+.badge-lavender { background: var(--lavender); color: var(--lavender-ink); }
+.badge-outline { background: none; box-shadow: inset 0 0 0 2px var(--violet-soft); color: var(--text); }
+
+/* ---------- buttons (ui.css .btn) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 0.5em 0.9em;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--panel-raised);
+  color: var(--text);
+  font: 600 0.8rem/1 var(--font);
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--muted); color: var(--text); }
+.btn-primary { background: var(--violet); border-color: var(--violet); color: var(--on-accent); }
+.btn-primary:hover { filter: brightness(1.12); border-color: var(--violet); color: var(--on-accent); }
+.btn[aria-disabled="true"] { opacity: 0.35; pointer-events: none; }
+
+/* ---------- top bar ---------- */
+/* S1 · Part 4/9 · Lead B · ⏱ 16:00   |   ← prev  index  next → */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0.9rem;
+  margin-bottom: 1.4rem;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.topbar-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5em;
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.topbar-meta .sep { color: var(--muted); }
+.topbar-nav { display: flex; gap: 0.5rem; }
+
+/* ---------- title block ---------- */
+.title-block { margin: 0 0 1.4rem; }
+.title-block .label { margin-bottom: 0.4rem; }
+.goal {
+  margin: 0.6rem 0 0;
+  max-width: 70ch;
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+.goal::before { content: "Goal: "; font-weight: 700; color: var(--gold); }
+.goal.is-placeholder { font-style: italic; }
+
+/* ---------- two-column body: READING 55 | MEDIA 45 ---------- */
+.lesson-body {
+  display: grid;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  gap: 1.6rem;
+  align-items: start;
+}
+.col { display: grid; gap: var(--gap); align-content: start; min-width: 0; }
+.col > .label { margin-bottom: -0.4rem; }
+.col-media { position: sticky; top: 1rem; }
+
+@media (max-width: 1099.98px) {
+  .lesson-body { grid-template-columns: minmax(0, 1fr); }
+  .col-media { position: static; }
+}
+
+/* ---------- reading card (hw.css .passage: cream paper, serif body) ---------- */
+.reading-card {
+  padding: 0.9rem 1.1rem 1rem;
+  background: var(--paper);
+  color: var(--paper-ink);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 1px 2px var(--paper-shadow), 0 8px 22px var(--paper-shadow);
+}
+.reading-card .card-label {
+  display: block;
+  margin: 0 0 0.4rem;
+  font: 700 0.7rem/1.3 var(--font);
+  letter-spacing: 0.04em;
+  color: var(--paper-accent);
+}
+.reading-text {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  line-height: 1.5;
+  color: var(--paper-ink);
+  text-wrap: pretty;
+}
+.reading-text > p { margin: 0 0 0.5em; }
+.reading-text > p:last-child { margin-bottom: 0; }
+.reading-text ol, .reading-text ul { margin: 0 0 0.5em; padding-left: 1.4em; }
+.reading-text li + li { margin-top: 0.25em; }
+
+/* highlight (hw.css .passage-text mark) */
+mark {
+  background: var(--highlight);
+  color: var(--paper-ink);
+  padding: 0 0.1em;
+  margin: 0 -0.05em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* ---------- collapsed passages: <details> with the section label as <summary> ---------- */
+details.reading-card { padding-top: 0.7rem; padding-bottom: 0.7rem; }
+details.reading-card > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  cursor: pointer;
+  list-style: none;
+  font: 700 0.7rem/1.3 var(--font);
+  letter-spacing: 0.04em;
+  color: var(--paper-accent);
+}
+details.reading-card > summary::-webkit-details-marker { display: none; }
+details.reading-card > summary::before {
+  content: "\25B8";               /* ▸ */
+  font-size: 1.1em;
+  transition: transform 0.15s ease;
+}
+details.reading-card[open] > summary::before { transform: rotate(90deg); }
+details.reading-card[open] > summary { margin-bottom: 0.5rem; }
+
+/* ---------- media slot ---------- */
+/* <figure class="slot" data-type="video|image" data-src="assets/..." data-caption="...">
+   lesson.js fills it (L4). Filled: .slot.is-filled. Missing file: .slot.is-missing (dashed). */
+.slot {
+  margin: 0;
+  min-width: 0;
+}
+.slot img, .slot video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+}
+.slot video { background: var(--bg); }
+.slot figcaption {
+  margin-top: 0.45rem;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.slot.is-missing,
+.slot:not(.is-filled):empty {
+  display: grid;
+  place-items: center;
+  min-height: 9rem;
+  padding: 1rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-md);
+  color: var(--muted);
+  font: 500 0.75rem/1.4 var(--font-mono);
+  text-align: center;
+}
+.slot[data-type="video"].is-missing { aspect-ratio: 16 / 9; min-height: 0; }
+.slot .slot-path { color: var(--gold); word-break: break-all; }
+
+/* ---------- index: agenda ---------- */
+.agenda-head { margin: 1.6rem 0 2rem; }
+.agenda-head .subtitle { margin: 0.5rem 0 0; font-size: 1.1rem; color: var(--muted); }
+
+.sessions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.6rem;
+  align-items: start;
+}
+@media (max-width: 1099.98px) {
+  .sessions { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* panel (ui.css .panel) */
+.session {
+  padding: 1.1rem;
+  background: linear-gradient(180deg, var(--panel) 55%, var(--panel-grad) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.session-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+.session-sum { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.part-list { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+
+.part-card {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem 0.9rem;
+  background: var(--panel-raised);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  color: var(--text);
+  text-decoration: none;
+}
+.part-card:hover { border-color: var(--violet-soft); color: var(--text); }
+.part-num {
+  display: grid;
+  place-items: center;
+  width: 2.2rem;
+  height: 2.2rem;
+  border-radius: 50%;
+  background: var(--violet-fill);
+  color: var(--violet-soft);
+  font-weight: 700;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+.part-title { font-weight: 600; font-size: 0.95rem; line-height: 1.3; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
