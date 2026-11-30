@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* theme before first paint: ?theme=light|dark, else the saved choice, else dark */try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("lesson-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=STIX+Two+Text:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/css/lesson.css">
+  <script src="assets/js/lesson.js" defer></script>
+  <title>Reading: leaf-to-leaf + flowlets (§2.5, §2.6) · CONGA lesson</title>
+</head>
+<body data-page="p4">
+  <div class="page">
+    <!-- rendered from PAGES by lesson.js (renderTopbar) -->
+    <header id="topbar"></header>
+
+    <div class="title-block">
+      <h1>Reading: leaf-to-leaf + flowlets (§2.5, §2.6)</h1>
+      <p class="goal">Why each branch of Figure 1: the paper's own reasons.</p>
+    </div>
+
+    <main class="flow">
+<!-- passage D4 -->
+<section class="reading-card" data-passage="D4"><h2 class="card-label">§2.5 Why Leaf-to-Leaf Feedback? (the overlay)</h2><div class="reading-text"><p>Overlays are deployed today to virtualize the physical network and enable multi-tenancy and agility by decoupling endpoint identifiers from their location. However, the overlay also provides the ideal conduit for CONGA’s leaf-to-leaf congestion feedback mechanism. Specifically, CONGA leverages two key properties of the overlay: (i) The <mark>source leaf knows the ultimate destination leaf</mark> for each packet, in contrast to standard IP forwarding where the switches only know the next-hops. (ii) The encapsulated packet has an overlay header (VXLAN in our implementation) which can be used to carry congestion metrics between the leaf switches.</p></div></section>
+<!-- /passage -->
+<!-- passage D5 -->
+<section class="reading-card" data-passage="D5"><h2 class="card-label">§2.6 Why Flowlet Switching?</h2><div class="reading-text"><p>CONGA also employs flowlet switching, an idea first introduced by Kandula et al. [27]. Flowlets are bursts of packets from a flow that are separated by large enough gaps (see Figure 4). Specifically, if the idle interval between two bursts of packets is <mark>larger than the maximum difference in latency among the paths</mark>, then the second burst can be sent along a different path than the first without reordering packets. Thus flowlets provide a higher granularity alternative to flows for load balancing (without causing reordering).</p></div></section>
+<!-- /passage -->
+<figure class="slot" data-type="image" data-src="assets/img/fig5-flowlet-sizes.png" data-caption="Figure 5"></figure>
+    </main>
+  </div>
+</body>
+</html>

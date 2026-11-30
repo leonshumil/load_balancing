@@ -23,6 +23,12 @@
     </div>
 
     <main class="flow">
+<!-- passage D1 -->
+<section class="reading-card" data-passage="D1"><h2 class="card-label">§2.2 Why Distributed Load Balancing?</h2><div class="reading-text"><p>First, datacenter traffic is very bursty and unpredictable. CONGA <mark>reacts to congestion at RTT timescales</mark> (10s of microseconds) making it more adept at dealing with high volatility than a centralized scheduler. For example, the Hedera scheduler [2] runs every 5 seconds; it would have to run every 100 milliseconds to approach the performance of a distributed solution like MPTCP, which is itself outperformed by CONGA (§5). Second, datacenters use very regular topologies. For example, in the common Leaf-Spine topology (Figure 4), all paths are exactly two-hops. As our experiments (§5) and analysis (§6) show, <mark>distributed decisions are near optimal</mark> in such regular topologies.</p></div></section>
+<!-- /passage -->
+<!-- passage D2 -->
+<section class="reading-card" data-passage="D2"><h2 class="card-label">§2.3 Why In-Network Load Balancing?</h2><div class="reading-text"><p>The larger architectural point however is that datacenter fabric load balancing is <mark>too specific to implement in the transport stack</mark>. Datacenter fabrics are homogenous, carefully engineered systems [1, 34]. They are designed from the ground-up to <mark>behave like one giant switch</mark> [18, 1, 25], much like the internal fabric in large modular switches. Tying the fabric load balancing behavior to the transport stack at the host - which already has to balance multiple important requirements (e.g., high throughput, low latency and incast resilience [4]) - is architecturally unappealing. Further, some datacenter applications, such as high-performance storage systems, bypass the kernel altogether [39, 7] and hence cannot use MPTCP.</p></div></section>
+<!-- /passage -->
 <figure class="slot" data-type="video" data-src="assets/video/fig1-design-tree.mp4" data-caption="Figure 1 walk-down"></figure>
 <figure class="slot" data-type="image" data-src="assets/img/fig1-design-space.png" data-caption="Figure 1: design space for load balancing"></figure>
     </main>
