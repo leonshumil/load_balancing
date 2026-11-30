@@ -23,14 +23,9 @@
     </div>
 
     <main class="flow">
-<!-- passage R4a -->
-<section class="reading-card" data-passage="R4a"><h2 class="card-label">§2.4 Why Global Congestion Awareness? (Figure 2)</h2><div class="reading-text"><p>Handling asymmetry essentially requires <mark>non-local knowledge about downstream congestion</mark> at the switches. With asymmetry, a switch cannot simply balance traffic based on the congestion of its local links. In fact, this may lead to even worse performance than a static scheme such as ECMP (which does not consider congestion at all) because of poor interaction with TCP's control loop. As an illustration, consider the simple asymmetric scenario in Figure 2. Leaf L0 has 100Gbps of TCP traffic demand to Leaf L1. Static ECMP splits the flows equally, achieving a throughput of 90Gbps because the flows on the lower path are bottlenecked at the 40Gbps link (S1, L1). Local congestion-aware load balancing is actually worse with a throughput of 80Gbps. This is because as TCP slows down the flows on the lower path, the link (L0, S1) appears less congested. Hence, <mark>paradoxically</mark>, the local scheme shifts more traffic to the lower link until the throughput on the upper link is also 40 Gbps.</p></div></section>
-<!-- /passage -->
+<p class="reading-note">Reading: §2.4 (Part 3)</p>
 <figure class="slot" data-type="video" data-src="assets/video/fig2-local-vs-global.mp4"></figure>
 <figure class="slot" data-type="image" data-src="assets/img/fig2-asymmetry.png" data-caption="Figure 2"></figure>
-<!-- passage R4b -->
-<section class="reading-card" data-passage="R4b"><h2 class="card-label">§2.4 (cont.) Figure 3: why static weights fail</h2><div class="reading-text"><p>The reader may wonder if asymmetry can be handled by some form of oblivious routing such as weighted random load balancing with weights chosen according to the topology. For instance, in the above example we could give the lower path half the weight of the upper path and achieve the same traffic split as CONGA. While this works in this case, it fails in general because the "right" traffic splits in asymmetric topologies <mark>depend also on the traffic matrix</mark>, as shown by the example in Figure 3. Here, depending on how much L0→L2 traffic there is, the optimal split for L1→L2 traffic changes. Hence, static weights cannot handle both cases in Figure 3.</p></div></section>
-<!-- /passage -->
 <figure class="slot" data-type="video" data-src="assets/video/fig3-traffic-matrix.mp4"></figure>
 <figure class="slot" data-type="image" data-src="assets/img/fig3-traffic-matrix.png" data-caption="Figure 3"></figure>
 <figure class="slot" data-type="image" data-src="assets/img/p4-board-sketch.png" data-caption="Board sketch"></figure>

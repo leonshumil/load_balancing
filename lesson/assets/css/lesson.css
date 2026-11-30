@@ -27,6 +27,7 @@
   --bad: #F43F5E;
   --on-accent: #FFFFFF;
   --gold-text: #F5C542;        /* gold used as text (light theme darkens it for contrast) */
+  --label-accent: #4FBF95;     /* § labels on the theme background (paper green, lifted for dark) */
   color-scheme: dark;
 }
 
@@ -49,6 +50,7 @@
   --bad: #E11D48;
   --on-accent: #FFFFFF;
   --gold-text: #8A6A00;
+  --label-accent: #2F8F6B;
   color-scheme: light;
 }
 
@@ -72,11 +74,6 @@
   --font: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-serif: "STIX Two Text", "Latin Modern Roman", "Times New Roman", Times, serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
-
-  /* p3 group colors */
-  --g1: var(--violet);
-  --g2: var(--gold);
-  --g3: var(--paper-accent);
 
   /* long-scroll layout (L6) */
   --text-max: 72ch;            /* measured in the serif reading font */
@@ -383,7 +380,7 @@ details.reading-card[open] > summary { margin-bottom: 0.6rem; }
 }
 
 /* ---------- p2: big video + prompt box ---------- */
-.slot-hero video { max-height: calc(100vh - 20rem); width: auto; max-width: 100%; }
+.slot-hero video { max-height: calc(100vh - 25rem); width: auto; max-width: 100%; }
 .slot-hero.is-missing { width: min(100%, calc((100vh - 20rem) * 16 / 9)); margin: 0 auto; }
 .prompt-box {
   max-width: var(--media-max);
@@ -395,63 +392,61 @@ details.reading-card[open] > summary { margin-bottom: 0.6rem; }
 }
 .prompt-text { margin: 0.3rem 0 0; font-size: 1.5rem; font-weight: 700; }
 
-/* ---------- p3: sticky G1 · G2 · G3 chips, three stacked group sections ---------- */
-.group-chips {
-  position: sticky;
-  top: var(--topbar-h);
-  z-index: 10;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 0.5rem;
-  margin-top: calc(var(--section-gap) * -0.6);
-  padding: 0.5rem 0;
-  background: var(--bg);
+/* ---------- reading zoom (L7) ---------- */
+.reading-card.is-zoomable { cursor: zoom-in; }
+.zoom-btn {
+  margin-left: auto;
+  padding: 0.3em 0.7em;
+  font-size: 0.65rem;
+  letter-spacing: 0.02em;
+  background: var(--paper);
+  color: var(--paper-accent);
+  border: 1px solid var(--paper-rule);
 }
-.group-chips .sep { color: var(--muted); }
-/* chip (ui.css .chip) */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.35em 1em;
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  background: var(--panel-raised);
-  color: var(--text);
-  font: 700 0.8rem/1.2 var(--font);
-  text-decoration: none;
-}
-.chip:hover { border-color: var(--border); color: var(--text); }
-.chip.is-selected { background: var(--lavender); color: var(--lavender-ink); }
+.zoom-btn:hover { background: var(--paper-rule); color: var(--paper-ink); border-color: var(--paper-rule); }
 
-.flow-groups { scroll-padding-top: 6rem; }
-.group {
+/* the full-screen reader: the passage alone, in the current theme */
+.reader {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 1.6rem;
-  max-width: calc(var(--text-max) * 1.15 + 6rem);
-  padding: 1.4rem 1.6rem 1.6rem;
-  background: linear-gradient(180deg, var(--panel) 55%, var(--panel-grad) 100%);
-  border: 1px solid var(--border);
-  border-left: 6px solid var(--gc, var(--violet));
-  border-radius: var(--radius);
-  scroll-margin-top: calc(var(--topbar-h) + 3.6rem);
-}
-.group > * { width: 100%; }
-.group.g1 { --gc: var(--g1); }
-.group.g2 { --gc: var(--g2); }
-.group.g3 { --gc: var(--g3); }
-.group-head { display: flex; align-items: baseline; gap: 0.7rem; }
-.group-head .label { color: var(--gc); font-weight: 700; }
-.report-box {
-  margin: 0;
-  padding: 0.6rem 0.9rem;
-  border: 2px dashed var(--gc);
-  border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  font-weight: 700;
+  background: var(--bg);
   color: var(--text);
+  --reader-size: 2.4rem;
+}
+.reader-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 1.6rem;
+  border-bottom: 1px solid var(--border);
+}
+.reader-pos { font-size: 0.75rem; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
+.reader-tools { display: flex; align-items: center; gap: 0.45rem; }
+.reader-tools .btn { min-width: 2.4em; }
+.reader-size { min-width: 4.2em; text-align: center; font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.reader-body { flex: 1; overflow-y: auto; outline: none; }
+.reader-page { max-width: 60ch; margin: 0 auto; padding: 2.5rem 1.6rem 4rem; font-family: var(--font-serif); font-size: var(--reader-size); }
+.reader-label {
+  margin: 0 0 0.6em;
+  font: 700 max(0.8rem, calc(var(--reader-size) * 0.42))/1.3 var(--font);
+  letter-spacing: 0.04em;
+  color: var(--label-accent);
+}
+.reader-text .reading-text { font-size: 1em; line-height: 1.5; color: var(--text); }
+.reader-text .badge { font-size: 0.6rem; }
+html.reader-open { overflow: hidden; }
+
+/* p4: where the reading for this part is */
+.reading-note {
+  max-width: calc(var(--text-max) + 2.4rem);
+  margin: calc(var(--section-gap) * -0.6) 0 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 /* ---------- p8: source line + Back to CONGA ---------- */

@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=STIX+Two+Text:wght@400;700&display=swap">
   <link rel="stylesheet" href="assets/css/lesson.css">
   <script src="assets/js/lesson.js" defer></script>
-  <title>Reading: how CONGA works · CONGA lesson</title>
+  <title>Reading: the design decisions (§2) · CONGA lesson</title>
 </head>
 <body data-page="p3">
   <div class="page">
@@ -18,43 +18,27 @@
     <header id="topbar"></header>
 
     <div class="title-block">
-      <h1>Reading: how CONGA works</h1>
-      <p class="goal">Three groups, three mechanisms. Each group reports one sentence and one number.</p>
+      <h1>Reading: the design decisions (§2)</h1>
+      <p class="goal">Why each branch of Figure 1: the paper's own reasons.</p>
     </div>
 
-    <main class="flow flow-groups">
-<nav class="group-chips" aria-label="Groups"><a class="chip" href="#g1">G1</a><span class="sep" aria-hidden="true">·</span><a class="chip" href="#g2">G2</a><span class="sep" aria-hidden="true">·</span><a class="chip" href="#g3">G3</a></nav>
-<section class="group g1" id="g1" aria-labelledby="g1-h">
-<header class="group-head"><p class="label">Group 1</p><h2 id="g1-h">DRE</h2></header>
-<!-- passage G1 -->
-<section class="reading-card" data-passage="G1"><h2 class="card-label">§3.2 Discounting Rate Estimator (DRE)</h2><div class="reading-text"><p>The DRE is a simple module for measuring the load of a link. The DRE maintains a register, X, which is incremented for each packet sent over the link by the packet size in bytes, and is decremented periodically (every T<sub>dre</sub>) with a multiplicative factor α between 0 and 1: X ← X × (1 − α). It is easy to show that X is proportional to the rate of traffic over the link; more precisely, if the traffic rate is R, then <mark>X ≈ R · τ</mark>, where τ = T<sub>dre</sub>/α. The DRE algorithm is essentially a first-order low pass filter applied to packet arrivals, with a (1 − e<sup>−1</sup>) rise time of τ. The congestion metric for the link is obtained by <mark>quantizing X/Cτ to 3 bits</mark> (C is the link speed).</p></div></section>
+    <main class="flow">
+<!-- passage D1 -->
+<section class="reading-card" data-passage="D1"><h2 class="card-label">§2.2 Why Distributed Load Balancing?</h2><div class="reading-text"><p>First, datacenter traffic is very bursty and unpredictable. CONGA <mark>reacts to congestion at RTT timescales</mark> (10s of microseconds) making it more adept at dealing with high volatility than a centralized scheduler. For example, the Hedera scheduler [2] runs every 5 seconds; it would have to run every 100 milliseconds to approach the performance of a distributed solution like MPTCP, which is itself outperformed by CONGA (§5). Second, datacenters use very regular topologies. For example, in the common Leaf-Spine topology (Figure 4), all paths are exactly two-hops. As our experiments (§5) and analysis (§6) show, <mark>distributed decisions are near optimal</mark> in such regular topologies.</p></div></section>
 <!-- /passage -->
-<p class="report-box">Report: 1 sentence + 1 number</p>
-</section>
-<section class="group g2" id="g2" aria-labelledby="g2-h">
-<header class="group-head"><p class="label">Group 2</p><h2 id="g2-h">Feedback loop</h2></header>
-<!-- passage G2a -->
-<section class="reading-card" data-passage="G2a"><h2 class="card-label">§2.5 Why the overlay makes feedback possible</h2><div class="reading-text"><p>Overlays are deployed today to virtualize the physical network and enable multi-tenancy and agility by decoupling endpoint identifiers from their location. However, the overlay also provides the ideal conduit for CONGA's leaf-to-leaf congestion feedback mechanism. Specifically, CONGA leverages two key properties of the overlay: (i) The <mark>source leaf knows the ultimate destination leaf</mark> for each packet, in contrast to standard IP forwarding where the switches only know the next-hops. (ii) The encapsulated packet has an overlay header (VXLAN in our implementation) which can be used to carry congestion metrics between the leaf switches.</p></div></section>
+<!-- passage D2 -->
+<section class="reading-card" data-passage="D2"><h2 class="card-label">§2.3 Why In-Network Load Balancing?</h2><div class="reading-text"><p>The larger architectural point however is that datacenter fabric load balancing is <mark>too specific to implement in the transport stack</mark>. Datacenter fabrics are homogenous, carefully engineered systems [1, 34]. They are designed from the ground-up to <mark>behave like one giant switch</mark> [18, 1, 25], much like the internal fabric in large modular switches. Tying the fabric load balancing behavior to the transport stack at the host - which already has to balance multiple important requirements (e.g., high throughput, low latency and incast resilience [4]) - is architecturally unappealing. Further, some datacenter applications, such as high-performance storage systems, bypass the kernel altogether [39, 7] and hence cannot use MPTCP.</p></div></section>
 <!-- /passage -->
-<!-- passage G2b -->
-<section class="reading-card" data-passage="G2b"><h2 class="card-label">§3.3 Congestion Feedback</h2><div class="reading-text"><p>CONGA uses a feedback loop between the source and destination leaf switches to populate the remote metrics in the Congestion-To-Leaf Table at each leaf switch.</p><ol><li>The source leaf sends the packet to the fabric with the LBTag field set to the uplink port taken by the packet. It also sets the CE field to zero.</li><li>The packet is routed through the fabric to the destination leaf. As it traverses each link, its CE field is updated if the link's congestion metric (given by the DRE) is larger than the current value in the packet.</li><li>The CE field of the packet received at the destination leaf gives the <mark>maximum link congestion along the packet's path</mark>. This needs to be fed back to the source leaf. But since a packet may not be immediately available in the reverse direction, the destination leaf stores the metric in the Congestion-From-Leaf Table (on a per source leaf, per LBTag basis) while it waits for an opportunity to <mark>piggyback</mark> the feedback.</li><li>When a packet is sent in the reverse direction, one metric from the Congestion-From-Leaf Table is inserted in its FB_LBTag and FB_Metric fields for the source leaf. The metric is chosen in round-robin fashion while, as an optimization, favoring those metrics whose values have changed since the last time they were fed back.</li><li>Finally, the source leaf parses the feedback in the reverse packet and updates the Congestion-To-Leaf Table.</li></ol></div></section>
+<!-- passage D3 -->
+<section class="reading-card" data-passage="D3"><h2 class="card-label">§2.4 Why Global Congestion Awareness?</h2><div class="reading-text"><p>Handling asymmetry essentially requires <mark>non-local knowledge about downstream congestion</mark> at the switches. With asymmetry, a switch cannot simply balance traffic based on the congestion of its local links. In fact, this may lead to even worse performance than a static scheme such as ECMP (which does not consider congestion at all) because of poor interaction with TCP’s control loop. As an illustration, consider the simple asymmetric scenario in Figure 2. Leaf L0 has 100Gbps of TCP traffic demand to Leaf L1. Static ECMP splits the flows equally, achieving a throughput of 90Gbps because the flows on the lower path are bottlenecked at the 40Gbps link. Local congestion-aware load balancing is actually worse with a throughput of 80Gbps. This is because as TCP slows down the flows on the lower path, the link appears less congested. Hence, <mark>paradoxically</mark>, the local scheme shifts more traffic to the lower link until the throughput on the upper link is also 40 Gbps.</p></div></section>
 <!-- /passage -->
-<p class="report-box">Report: 1 sentence + 1 number</p>
-</section>
-<section class="group g3" id="g3" aria-labelledby="g3-h">
-<header class="group-head"><p class="label">Group 3</p><h2 id="g3-h">Flowlets</h2></header>
-<!-- passage G3a -->
-<section class="reading-card" data-passage="G3a"><h2 class="card-label">§2.6 Why Flowlet Switching?</h2><div class="reading-text"><p>CONGA also employs flowlet switching, an idea first introduced by Kandula et al. Flowlets are bursts of packets from a flow that are separated by large enough gaps (see Figure 4). Specifically, if the idle interval between two bursts of packets is <mark>larger than the maximum difference in latency among the paths</mark>, then the second burst can be sent along a different path than the first without reordering packets. Thus flowlets provide a higher granularity alternative to flows for load balancing (without causing reordering).</p></div></section>
+<!-- passage D4 -->
+<section class="reading-card" data-passage="D4"><h2 class="card-label">§2.5 Why Leaf-to-Leaf Feedback? (the overlay)</h2><div class="reading-text"><p>Overlays are deployed today to virtualize the physical network and enable multi-tenancy and agility by decoupling endpoint identifiers from their location. However, the overlay also provides the ideal conduit for CONGA’s leaf-to-leaf congestion feedback mechanism. Specifically, CONGA leverages two key properties of the overlay: (i) The <mark>source leaf knows the ultimate destination leaf</mark> for each packet, in contrast to standard IP forwarding where the switches only know the next-hops. (ii) The encapsulated packet has an overlay header (VXLAN in our implementation) which can be used to carry congestion metrics between the leaf switches.</p></div></section>
 <!-- /passage -->
-<!-- passage G3b -->
-<section class="reading-card" data-passage="G3b"><h2 class="card-label">§2.6.1 Flowlet size (Figure 5)</h2><div class="reading-text"><p>Even with an inactivity gap of 500µs, which is quite large and poses little risk of packet reordering in datacenters, we see nearly two orders of magnitude reduction in the size of transfers that cover most of the data: 50% of the bytes are in flows larger than <mark>∼30MB</mark>, but this number reduces to <mark>∼500KB</mark> for "Flowlet (500µs)".</p></div></section>
+<!-- passage D5 -->
+<section class="reading-card" data-passage="D5"><h2 class="card-label">§2.6 Why Flowlet Switching?</h2><div class="reading-text"><p>CONGA also employs flowlet switching, an idea first introduced by Kandula et al. [27]. Flowlets are bursts of packets from a flow that are separated by large enough gaps (see Figure 4). Specifically, if the idle interval between two bursts of packets is <mark>larger than the maximum difference in latency among the paths</mark>, then the second burst can be sent along a different path than the first without reordering packets. Thus flowlets provide a higher granularity alternative to flows for load balancing (without causing reordering).</p></div></section>
 <!-- /passage -->
-<!-- passage G3c -->
-<section class="reading-card" data-passage="G3c"><h2 class="card-label">§3.4 Flowlet Detection</h2><div class="reading-text"><p>Flowlets are detected and tracked in the leaf switches using the Flowlet Table. Each entry of the table consists of a port number, a valid bit, and an age bit. When a packet arrives, we lookup an entry based on a hash of its 5-tuple. If the entry is valid (valid_bit == 1), the flowlet is active and the packet is sent on the port indicated in the entry. If the entry is not valid, the incoming packet <mark>starts a new flowlet</mark>. In this case, we make a load balancing decision and cache the result in the table for use by subsequent packets. We also set the valid bit.</p></div></section>
-<!-- /passage -->
-<figure class="slot" data-type="image" data-src="assets/img/fig5-flowlet-sizes.png" data-caption="Figure 5: bytes vs transfer size"></figure>
-<p class="report-box">Report: 1 sentence + 1 number</p>
-</section>
+<figure class="slot" data-type="image" data-src="assets/img/fig5-flowlet-sizes.png" data-caption="Figure 5"></figure>
     </main>
   </div>
 </body>
