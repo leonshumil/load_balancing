@@ -58,6 +58,51 @@ Open http://localhost:8000/ (it goes straight to `/hw/`). Desktop browsers only,
 node --test tools site/public                  # all tests
 ```
 
+## In-class lesson site (`lesson/`)
+
+The slides we present in class: 2 sessions × 50 min, 9 parts. Each page is one long column: a paper passage, then its figure or video, then the next passage. It runs **on your own computer only**. It lives outside `site/public/`, so GitHub Pages never publishes it, and it has no backend.
+
+Run it from the repo root:
+
+```sh
+cd lesson && python3 -m http.server 8001
+```
+
+Open http://localhost:8001 and keep the terminal open while you present. Without a server, `xdg-open lesson/index.html` (Linux) or `open lesson/index.html` (macOS) works too.
+
+| Key | Does |
+|---|---|
+| `→` / `←` | Next / previous part (on the index, `→` opens part 1) |
+| `I` or `Home` | Back to the index |
+| `T` (or click ⏱) / `R` | Start-pause / reset the part timer. It turns gold at 2:00 left and red at 0:00. |
+| `V` | Play or pause the page's first video |
+| `F` | Full screen |
+| Space / PageUp / PageDown | Scroll the page as usual |
+
+**Zoom a passage** to read it with the class: click **⤢ Zoom** on a passage, or click the passage itself. It opens full screen, on its own, in the current theme.
+
+| Key (reader open) | Does |
+|---|---|
+| `+` / `−` (or **A+** / **A−**) | Bigger / smaller text, in steps of 0.2rem. It starts at 2.4rem. |
+| `0` | Back to 2.4rem |
+| `→` / `←` | Next / previous passage on this page |
+| `Esc` (or **✕**) | Close the reader |
+
+While the reader is open, the page keys above are off. The text size you choose is kept until you close the browser tab.
+
+- The theme toggle in the top bar switches between dark and light, and the choice is remembered. Add `?theme=light` to a URL to force light.
+- Click a figure to zoom it, and press Esc to close it.
+- An empty media slot shows a dashed box with the file it expects. Four are empty on purpose: `assets/img/p4-board-sketch.png`, `p5-asic.png`, `p8-a.png` and `p8-b.png`. Drop a file there and reload.
+- The video on part 2 is a copy of the homework's video (`site/public/hw/conga-summary.mp4`).
+- The pages are plain HTML. `lesson/assets/js/lesson.js` holds the list of parts (`PAGES`: titles, leads, minutes) and builds the top bar and the agenda from it. Passages are copied word for word from our reading doc (the CONGA paper; part 8 quotes McClure et al. 2026).
+
+```
+lesson/
+├── index.html                 agenda, built from PAGES
+├── p1-why-conga.html … p9-discussion.html
+└── assets/  css/lesson.css · js/lesson.js · img/ · video/
+```
+
 ## Working together
 
 Two of us build this. The code is in this public repo. The step specs, notes and papers are in a private repo, `leonshumil/load_balancing-docs`, which you clone into `docs/` (this repo ignores it).
