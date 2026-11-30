@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* theme before first paint: ?theme=light|dark, else the saved choice, else dark */try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("lesson-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,6 +14,7 @@
 </head>
 <body data-page="index">
   <div class="page">
+    <div class="index-tools" id="theme-slot"></div>
     <header class="agenda-head">
       <p class="label">Unit 5 · Load Balancing · in-class lesson</p>
       <h1>CONGA: Distributed Congestion-Aware Load Balancing</h1>

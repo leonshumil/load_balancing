@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* theme before first paint: ?theme=light|dark, else the saved choice, else dark */try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("lesson-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,16 +19,17 @@
 
     <div class="title-block">
       <h1>Price of Anarchy</h1>
-      <p class="goal is-placeholder">to be written (L2/L3)</p>
+      <p class="goal">Selfish leaves are at most 2x worse than optimal, and only in artificial cases.</p>
     </div>
 
-    <main class="lesson-body">
-      <section class="col col-reading" aria-label="Reading">
-        <p class="label">Reading</p>
-      </section>
-      <section class="col col-media" aria-label="Media">
-        <p class="label">Media</p>
-      </section>
+    <main class="flow">
+<!-- passage R7a -->
+<section class="reading-card" data-passage="R7a"><h2 class="card-label">§6.1 The Price of Anarchy for CONGA</h2><div class="reading-text"><p>In CONGA, the leaf switches make independent load balancing decisions to minimize the congestion for their own traffic. This uncoordinated or <mark>"selfish"</mark> behavior can potentially cause inefficiency in comparison to having centralized coordination. This inefficiency is known as the Price of Anarchy (PoA).</p><p><strong>Theorem 1.</strong> The PoA for the CONGA game is 2.</p><p>Theorem 1 proves that the network bottleneck with CONGA is <mark>at most twice the optimal</mark>. It is important to note that this is the worst-case and can only occur in very specific (and artificial) scenarios such as the example in Figure 17. As our experimental evaluation shows (§5), in practice the performance of CONGA is much closer to optimal.</p></div></section>
+<!-- /passage -->
+<figure class="slot" data-type="image" data-src="assets/img/fig17-poa.png" data-caption="Example with PoA of 2. All edges have capacity 1 and each pair of adjacent leaves send 1 unit of traffic to each other. The shown Nash flow (with traffic along the solid edges) has a network bottleneck of 1. However, if all users instead used the dashed paths, the bottleneck would be 1/2."></figure>
+<!-- passage R7c -->
+<section class="reading-card" data-passage="R7c"><h2 class="card-label">Remark 2</h2><div class="reading-text"><p>If in addition to using paths with the smallest congestion metric, the leaf switches also use only paths with the <mark>fewest number of bottlenecks</mark>, then the PoA would be 1, i.e., optimal. Incorporating this criteria into CONGA would require additional bits to track the number of bottlenecks along the packet's path. Since our evaluation (§5) has not shown much potential gains, we have not added this refinement to our implementation.</p></div></section>
+<!-- /passage -->
     </main>
   </div>
 </body>

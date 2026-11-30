@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* theme before first paint: ?theme=light|dark, else the saved choice, else dark */try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("lesson-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,16 +19,16 @@
 
     <div class="title-block">
       <h1>Discussion + takeaways</h1>
-      <p class="goal is-placeholder">to be written (L2/L3)</p>
+      <p class="goal">Discuss, then three takeaways.</p>
     </div>
 
-    <main class="lesson-body">
-      <section class="col col-reading" aria-label="Reading">
-        <p class="label">Reading</p>
-      </section>
-      <section class="col col-media" aria-label="Media">
-        <p class="label">Media</p>
-      </section>
+    <main class="flow">
+<section class="discuss" aria-labelledby="discuss-h"><h2 id="discuss-h">Discussion</h2><ol class="questions"><li>Would CONGA work for AI training traffic? What would you change?</li><li>Where should load balancing live today: switch or host?</li><li>Does a worst-case PoA of 2 matter if experiments are near-optimal?</li><li>Why max and not sum for the path metric?</li></ol></section>
+<section class="hw-qs" aria-labelledby="hwq-h"><h2 id="hwq-h">Your questions from the homework</h2>
+<!-- Add one <li> per student question, e.g.
+     <li>Why does CONGA use 3 bits for the congestion metric?</li> -->
+<ol id="hw-questions"></ol></section>
+<section class="takeaways" aria-labelledby="take-h"><h2 id="take-h">Takeaways</h2><div class="take-grid"><div class="take-card"><span class="take-n">1</span><p>Global beats local under asymmetry.</p></div><div class="take-card"><span class="take-n">2</span><p>Flowlets: finer granularity without reordering.</p></div><div class="take-card"><span class="take-n">3</span><p>Near-optimal (PoA ≤ 2), built in hardware.</p></div></div></section>
     </main>
   </div>
 </body>
