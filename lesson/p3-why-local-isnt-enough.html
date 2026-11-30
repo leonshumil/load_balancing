@@ -12,7 +12,7 @@
   <script src="assets/js/lesson.js" defer></script>
   <title>Figures 2 + 3: why local isn't enough · CONGA lesson</title>
 </head>
-<body data-page="p4">
+<body data-page="p3">
   <div class="page">
     <!-- rendered from PAGES by lesson.js (renderTopbar) -->
     <header id="topbar"></header>
@@ -23,7 +23,9 @@
     </div>
 
     <main class="flow">
-<p class="reading-note">Reading: §2.4 (Part 3)</p>
+<!-- passage D3 -->
+<section class="reading-card" data-passage="D3"><h2 class="card-label">§2.4 Why Global Congestion Awareness?</h2><div class="reading-text"><p>Handling asymmetry essentially requires <mark>non-local knowledge about downstream congestion</mark> at the switches. With asymmetry, a switch cannot simply balance traffic based on the congestion of its local links. In fact, this may lead to even worse performance than a static scheme such as ECMP (which does not consider congestion at all) because of poor interaction with TCP’s control loop. As an illustration, consider the simple asymmetric scenario in Figure 2. Leaf L0 has 100Gbps of TCP traffic demand to Leaf L1. Static ECMP splits the flows equally, achieving a throughput of 90Gbps because the flows on the lower path are bottlenecked at the 40Gbps link. Local congestion-aware load balancing is actually worse with a throughput of 80Gbps. This is because as TCP slows down the flows on the lower path, the link appears less congested. Hence, <mark>paradoxically</mark>, the local scheme shifts more traffic to the lower link until the throughput on the upper link is also 40 Gbps.</p></div></section>
+<!-- /passage -->
 <figure class="slot" data-type="video" data-src="assets/video/fig2-local-vs-global.mp4"></figure>
 <figure class="slot" data-type="image" data-src="assets/img/fig2-asymmetry.png" data-caption="Figure 2"></figure>
 <figure class="slot" data-type="video" data-src="assets/video/fig3-traffic-matrix.mp4"></figure>

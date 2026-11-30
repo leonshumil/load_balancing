@@ -6,8 +6,8 @@
 var PAGES = [
   { id: "p1", file: "p1-why-conga.html",        title: "Why CONGA?",                               session: 1, lead: "A",   min: 10 },
   { id: "p2", file: "p2-video.html",            title: "The video",                                session: 1, lead: "B",   min: 7 },
-  { id: "p3", file: "p3-reading.html",          title: "Reading: the design decisions (§2)",       session: 1, lead: "A",   min: 12 },
-  { id: "p4", file: "p4-fig2-fig3.html",        title: "Figures 2 + 3: why local isn't enough",    session: 1, lead: "B",   min: 16 },
+  { id: "p3", file: "p3-why-local-isnt-enough.html", title: "Figures 2 + 3: why local isn't enough", session: 1, lead: "B", min: 16 },
+  { id: "p4", file: "p4-reading-design.html",   title: "Reading: leaf-to-leaf + flowlets (§2.5, §2.6)", session: 1, lead: "A", min: 12 },
   { id: "p5", file: "p5-smart-switch.html",     title: "The smart switch: design + ASIC (§3, §4)", session: 2, lead: "A",   min: 6 },
   { id: "p6", file: "p6-evaluation.html",       title: "Evaluation",                               session: 2, lead: "B",   min: 14 },
   { id: "p7", file: "p7-price-of-anarchy.html", title: "Price of Anarchy",                         session: 2, lead: "A",   min: 10 },
