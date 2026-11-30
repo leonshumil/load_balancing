@@ -19,16 +19,10 @@
 
     <div class="title-block">
       <h1>Why CONGA?</h1>
-      <p class="goal">Walk down Figure 1: which design choices lead to CONGA, and why.</p>
+      <p class="goal">Walk down Figure 1: which design choices lead to CONGA.</p>
     </div>
 
     <main class="flow">
-<!-- passage R1a -->
-<section class="reading-card" data-passage="R1a"><h2 class="card-label">§2.2 Why Distributed Load Balancing?</h2><div class="reading-text"><p>This is because of two important features of datacenters. First, datacenter traffic is very bursty and unpredictable. CONGA <mark>reacts to congestion at RTT timescales</mark> (∼100µs) making it more adept at handling high volatility than a centralized scheduler. For example, the Hedera scheduler runs every 5 seconds; but it would need to run every 100ms to approach the performance of a distributed solution such as MPTCP, which is itself outperformed by CONGA (§5). Second, datacenters use very regular topologies. For instance, in the common Leaf-Spine topology (Figure 4), all paths are exactly two-hops. As our experiments (§5) and analysis (§6) show, <mark>distributed decisions are close to optimal</mark> in such regular topologies.</p></div></section>
-<!-- /passage -->
-<!-- passage R1b -->
-<section class="reading-card" data-passage="R1b"><h2 class="card-label">§2.3 Why In-Network Load Balancing?</h2><div class="reading-text"><p>The larger architectural point however is that datacenter fabric load balancing is <mark>too specific to be implemented in the transport stack</mark>. Datacenter fabrics are highly-engineered, homogenous systems. They are designed from the onset to <mark>behave like a giant switch</mark>, much like the internal fabric within large modular switches. Binding the fabric's load balancing behavior to the transport stack which already needs to balance multiple important requirements (e.g., high throughput, low latency, and burst tolerance) is architecturally unappealing. Further, some datacenter applications such as high performance storage systems bypass the kernel altogether and hence cannot use MPTCP.</p></div></section>
-<!-- /passage -->
 <figure class="slot" data-type="video" data-src="assets/video/fig1-design-tree.mp4" data-caption="Figure 1 walk-down"></figure>
 <figure class="slot" data-type="image" data-src="assets/img/fig1-design-space.png" data-caption="Figure 1: design space for load balancing"></figure>
     </main>

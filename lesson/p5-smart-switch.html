@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=STIX+Two+Text:wght@400;700&display=swap">
   <link rel="stylesheet" href="assets/css/lesson.css">
   <script src="assets/js/lesson.js" defer></script>
-  <title>The smart switch: ASIC + DRE · CONGA lesson</title>
+  <title>The smart switch: design + ASIC (§3, §4) · CONGA lesson</title>
 </head>
 <body data-page="p5">
   <div class="page">
@@ -18,20 +18,17 @@
     <header id="topbar"></header>
 
     <div class="title-block">
-      <h1>The smart switch: ASIC + DRE</h1>
+      <h1>The smart switch: design + ASIC (§3, §4)</h1>
       <p class="goal">Where CONGA lives: smart leaves, simple spines, all in silicon.</p>
     </div>
 
     <main class="flow">
-<!-- passage R5a -->
-<section class="reading-card" data-passage="R5a"><h2 class="card-label">§3 Design (Figure 6)</h2><div class="reading-text"><p>Figure 6 shows the system diagram of CONGA. The <mark>majority of the functionality resides at the leaf switches</mark>. The source leaf makes load balancing decisions based on per uplink congestion metrics, derived by taking the maximum of the local congestion at the uplink and the remote congestion for the path (or paths) to the destination leaf that originate at the uplink. The remote metrics are stored in the Congestion-To-Leaf Table on a per destination leaf, per uplink basis and convey the maximum congestion for all the links along the path. The remote metrics are obtained via feedback from the destination leaf switch, which opportunistically piggybacks values in its Congestion-From-Leaf Table back to the source leaf. CONGA measures congestion using the Discounting Rate Estimator (DRE), a simple module present at each fabric link.</p></div></section>
+<!-- passage D6 -->
+<section class="reading-card" data-passage="D6"><h2 class="card-label">§3 Design (Figure 6)</h2><div class="reading-text"><p>Figure 6 shows the system diagram of CONGA. The <mark>majority of the functionality resides at the leaf switches</mark>. The source leaf makes load balancing decisions based on per uplink congestion metrics, derived by taking the maximum of the local congestion at the uplink and the remote congestion for the path (or paths) to the destination leaf that originate at the uplink. The remote metrics are stored in the Congestion-To-Leaf Table on a per destination leaf, per uplink basis and convey the maximum congestion for all the links along the path. The remote metrics are obtained via feedback from the destination leaf switch, which opportunistically piggybacks values in its Congestion-From-Leaf Table back to the source leaf. CONGA measures congestion using the Discounting Rate Estimator (DRE), a simple module present at each fabric link.Load balancing decisions are made on the first packet of each flowlet. Subsequent packets use the same uplink as long as the flowlet remains active (there is not a sufficiently long gap). The source leaf uses the Flowlet Table to keep track of active flowlets and their chosen uplinks.</p></div></section>
 <!-- /passage -->
-<figure class="slot" data-type="image" data-src="assets/img/fig6-system-diagram.png" data-caption="Figure 6: CONGA system diagram"></figure>
-<!-- passage R5b -->
-<section class="reading-card" data-passage="R5b"><h2 class="card-label">§3.1 Packet format (abridged)</h2><div class="reading-text"><p>CONGA leverages the VXLAN encapsulation format used for the overlay to carry the following state:</p><ul><li><strong>LBTag (4 bits):</strong> partially identifies the packet's path. It is set by the source leaf to the (switch-local) port number of the uplink the packet is sent on.</li><li><strong>CE (3 bits):</strong> used by switches along the packet's path to convey the extent of congestion.</li><li><strong>FB_LBTag (4 bits) and FB_Metric (3 bits):</strong> used by destination leaves to piggyback congestion information back to the source leaves.</li></ul></div></section>
-<!-- /passage -->
-<!-- passage R5c -->
-<section class="reading-card" data-passage="R5c"><h2 class="card-label">§4 Implementation</h2><div class="reading-text"><p>CONGA has been implemented in custom switching ASICs for a major datacenter fabric product line. The implementation includes ASICs for both the leaf and spine nodes. The Leaf ASIC implements flowlet detection, congestion metric tables, DREs, and the leaf-to-leaf feedback mechanism. The Spine ASIC implements the DRE and its associated congestion marking mechanism. The ASICs provide state-of-the-art switching capacities. For instance, the Leaf ASIC has a non-blocking switching capacity of 960Gbps in 28nm technology. CONGA's implementation requires roughly <mark>2.4M gates and 2.8Mbits of memory</mark> in the Leaf ASIC, and consumes <mark>negligible die area (&lt; 2%)</mark>.</p></div></section>
+<figure class="slot" data-type="image" data-src="assets/img/fig6-system-diagram.png" data-caption="Figure 6"></figure>
+<!-- passage D7 -->
+<section class="reading-card" data-passage="D7"><h2 class="card-label">§4 Implementation</h2><div class="reading-text"><p>CONGA has been implemented in custom switching ASICs for a major datacenter fabric product line. The implementation includes ASICs for both the leaf and spine nodes. The Leaf ASIC implements flowlet detection, congestion metric tables, DREs, and the leaf-to-leaf feedback mechanism. The Spine ASIC implements the DRE and its associated congestion marking mechanism. The ASICs provide state-of-the-art switching capacities. For instance, the Leaf ASIC has a non-blocking switching capacity of 960Gbps in 28nm technology. CONGA’s implementation requires roughly <mark>2.4M gates and 2.8Mbits of memory</mark> in the Leaf ASIC, and consumes <mark>negligible die area (&lt; 2%)</mark>.</p></div></section>
 <!-- /passage -->
 <figure class="slot" data-type="image" data-src="assets/img/p5-asic.png" data-caption="ASIC / hardware"></figure>
     </main>

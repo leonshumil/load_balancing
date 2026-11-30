@@ -6,9 +6,9 @@
 var PAGES = [
   { id: "p1", file: "p1-why-conga.html",        title: "Why CONGA?",                               session: 1, lead: "A",   min: 10 },
   { id: "p2", file: "p2-video.html",            title: "The video",                                session: 1, lead: "B",   min: 7 },
-  { id: "p3", file: "p3-reading.html",          title: "Reading: how CONGA works",                 session: 1, lead: "A",   min: 12 },
+  { id: "p3", file: "p3-reading.html",          title: "Reading: the design decisions (§2)",       session: 1, lead: "A",   min: 12 },
   { id: "p4", file: "p4-fig2-fig3.html",        title: "Figures 2 + 3: why local isn't enough",    session: 1, lead: "B",   min: 16 },
-  { id: "p5", file: "p5-smart-switch.html",     title: "The smart switch: ASIC + DRE",             session: 2, lead: "A",   min: 6 },
+  { id: "p5", file: "p5-smart-switch.html",     title: "The smart switch: design + ASIC (§3, §4)", session: 2, lead: "A",   min: 6 },
   { id: "p6", file: "p6-evaluation.html",       title: "Evaluation",                               session: 2, lead: "B",   min: 14 },
   { id: "p7", file: "p7-price-of-anarchy.html", title: "Price of Anarchy",                         session: 2, lead: "A",   min: 10 },
   { id: "p8", file: "p8-ai-training.html",      title: "Related: load balancing for AI training",  session: 2, lead: "B",   min: 8 },
@@ -251,6 +251,7 @@ var PAGES = [
   }
 
   function onKey(e) {
+    if (onReaderKey(e)) return;   // the passage reader has the keys while it is open
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (overlay) {
       if (e.key === "Escape") { closeZoom(); e.preventDefault(); }
@@ -281,17 +282,111 @@ var PAGES = [
     if (handled) e.preventDefault();
   }
 
-  /* ---------- p3: chips follow the group in view ---------- */
-  function groupChips() {
-    var chips = document.querySelectorAll(".group-chips .chip");
-    if (!chips.length || !("IntersectionObserver" in window)) return;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        chips.forEach(function (c) { c.classList.toggle("is-selected", c.getAttribute("href") === "#" + en.target.id); });
+  /* ---------- reading zoom (L7): full-screen reader for one passage ----------
+     "⤢ Zoom" on each card, or click the card. + / − (A+ / A−) change the size by 0.2rem, 0 resets,
+     → / ← next / previous passage on this page, Esc or ✕ closes. Page keys are off while it is open.
+     The chosen size is kept for the session (sessionStorage when allowed, else this variable). */
+  var READER_DEFAULT = 2.4, READER_MIN = 1.2, READER_MAX = 5, READER_KEY = "lesson-reader-size";
+  var readerSize = READER_DEFAULT;
+  try { var saved = parseFloat(sessionStorage.getItem(READER_KEY)); if (saved >= READER_MIN && saved <= READER_MAX) readerSize = saved; } catch (e) { /* storage blocked: variable only */ }
+  var reader = null;   // { box, cards, i, back }
+
+  function cards() { return Array.prototype.slice.call(document.querySelectorAll(".reading-card")); }
+
+  function setReaderSize(rem) {
+    readerSize = Math.round(Math.min(READER_MAX, Math.max(READER_MIN, rem)) * 10) / 10;
+    try { sessionStorage.setItem(READER_KEY, String(readerSize)); } catch (e) { /* storage blocked */ }
+    if (reader) {
+      reader.box.style.setProperty("--reader-size", readerSize + "rem");
+      reader.box.querySelector(".reader-size").textContent = readerSize.toFixed(1) + "rem";
+    }
+  }
+
+  function showPassage(i) {
+    var list = reader.cards;
+    reader.i = (i + list.length) % list.length;
+    var card = list[reader.i];
+    var label = card.querySelector(".card-label");
+    var text = card.querySelector(".reading-text");
+    var labelText = label ? label.cloneNode(true) : null;
+    if (labelText) labelText.querySelectorAll(".zoom-btn").forEach(function (b) { b.remove(); });
+    reader.box.querySelector(".reader-label").replaceChildren.apply(reader.box.querySelector(".reader-label"), labelText ? Array.prototype.slice.call(labelText.childNodes) : []);
+    reader.box.querySelector(".reader-text").replaceChildren(text.cloneNode(true));
+    reader.box.querySelector(".reader-pos").textContent = (reader.i + 1) + " / " + list.length;
+    reader.box.querySelector(".reader-body").scrollTop = 0;
+  }
+
+  function openReader(card) {
+    if (reader) closeReader();
+    var list = cards();
+    var btn = function (cls, label, text, fn) {
+      var b = el("button", { class: "btn " + cls, type: "button", "aria-label": label, title: label, text: text });
+      b.addEventListener("click", function (e) { e.stopPropagation(); fn(); });
+      return b;
+    };
+    var box = el("div", { class: "reader", role: "dialog", "aria-modal": "true", "aria-label": "Passage reader" }, [
+      el("div", { class: "reader-bar" }, [
+        el("span", { class: "reader-pos" }),
+        el("div", { class: "reader-tools" }, [
+          btn("reader-prev", "Previous passage (←)", "←", function () { showPassage(reader.i - 1); }),
+          btn("reader-next", "Next passage (→)", "→", function () { showPassage(reader.i + 1); }),
+          btn("reader-smaller", "Smaller text (−)", "A−", function () { setReaderSize(readerSize - 0.2); }),
+          el("span", { class: "reader-size" }),
+          btn("reader-bigger", "Bigger text (+)", "A+", function () { setReaderSize(readerSize + 0.2); }),
+          btn("reader-close", "Close (Esc)", "✕", closeReader)
+        ])
+      ]),
+      el("div", { class: "reader-body", tabindex: "-1" }, [
+        el("div", { class: "reader-page" }, [
+          el("h2", { class: "reader-label" }),
+          el("div", { class: "reader-text" })
+        ])
+      ])
+    ]);
+    reader = { box: box, cards: list, i: 0, back: document.activeElement };
+    document.body.appendChild(box);
+    document.documentElement.classList.add("reader-open");
+    setReaderSize(readerSize);
+    showPassage(list.indexOf(card));
+    box.querySelector(".reader-body").focus();
+  }
+
+  function closeReader() {
+    if (!reader) return;
+    var back = reader.back;
+    reader.box.remove();
+    reader = null;
+    document.documentElement.classList.remove("reader-open");
+    if (back && back.focus) back.focus();
+  }
+
+  function onReaderKey(e) {
+    if (!reader) return false;
+    if (e.ctrlKey || e.metaKey || e.altKey) return true;   // let browser shortcuts through, but no page keys
+    var k = e.key;
+    if (k === "Escape") closeReader();
+    else if (k === "ArrowRight") showPassage(reader.i + 1);
+    else if (k === "ArrowLeft") showPassage(reader.i - 1);
+    else if (k === "+" || k === "=") setReaderSize(readerSize + 0.2);
+    else if (k === "-" || k === "_" || k === "−") setReaderSize(readerSize - 0.2);
+    else if (k === "0") setReaderSize(READER_DEFAULT);
+    else return true;    // Space, PageUp/PageDown, arrows up/down: scroll the reader natively
+    e.preventDefault();
+    return true;
+  }
+
+  function initReader() {
+    cards().forEach(function (card) {
+      var label = card.querySelector(".card-label");
+      var b = el("button", { class: "btn zoom-btn", type: "button", text: "⤢ Zoom", "aria-label": "Zoom this passage" });
+      b.addEventListener("click", function (e) { e.stopPropagation(); openReader(card); });
+      (label || card).appendChild(b);
+      card.classList.add("is-zoomable");
+      card.addEventListener("click", function (e) {
+        if (e.target.closest("a, button, figure") || String(window.getSelection())) return;  // keep text selection usable
+        openReader(card);
       });
-    }, { rootMargin: "-40% 0px -55% 0px" });
-    document.querySelectorAll(".group[id]").forEach(function (g) { io.observe(g); });
+    });
   }
 
   function init() {
@@ -303,7 +398,7 @@ var PAGES = [
       if (img) openZoom(img);
     });
     document.addEventListener("keydown", onKey);
-    groupChips();
+    initReader();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
