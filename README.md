@@ -58,6 +58,39 @@ Open http://localhost:8000/ (it goes straight to `/hw/`). Desktop browsers only,
 node --test tools site/public                  # all tests
 ```
 
+## In-class lesson site (`lesson/`)
+
+The slides we present in class: 2 sessions × 50 min, 9 parts, with chosen paper passages next to their figures and videos. It runs **on your own computer only**. It lives outside `site/public/`, so GitHub Pages never publishes it, and it has no backend.
+
+Run it from the repo root:
+
+```sh
+cd lesson && python3 -m http.server 8001
+```
+
+Open http://localhost:8001 and keep the terminal open while you present. Without a server, `xdg-open lesson/index.html` (Linux) or `open lesson/index.html` (macOS) works too.
+
+| Key | Does |
+|---|---|
+| `→` / `←` | Next / previous part (on the index, `→` opens part 1) |
+| `I` or `Home` | Back to the index |
+| `T` (or click ⏱) / `R` | Start-pause / reset the part timer. It turns gold at 2:00 left and red at 0:00. |
+| `V` | Play or pause the page's first video |
+| `F` | Full screen |
+| Space / PageUp / PageDown | Scroll the page as usual |
+
+- The theme toggle in the top bar switches between dark and light, and the choice is remembered. Add `?theme=light` to a URL to force light.
+- Click a figure to zoom it, and press Esc to close it.
+- An empty media slot shows a dashed box with the file it expects (e.g. `assets/video/lesson-video.mp4`). Drop the file there and reload.
+- The pages are plain HTML. `lesson/assets/js/lesson.js` holds the list of parts (`PAGES`: titles, leads, minutes) and builds the top bar and the agenda from it. Passages are copied word for word from the paper.
+
+```
+lesson/
+├── index.html                 agenda, built from PAGES
+├── p1-why-conga.html … p9-discussion.html
+└── assets/  css/lesson.css · js/lesson.js · img/ · video/
+```
+
 ## Working together
 
 Two of us build this. The code is in this public repo. The step specs, notes and papers are in a private repo, `leonshumil/load_balancing-docs`, which you clone into `docs/` (this repo ignores it).
