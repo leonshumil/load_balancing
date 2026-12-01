@@ -92,10 +92,13 @@ While the reader is open, the page keys above are off. The text size you choose 
 
 - The theme toggle in the top bar switches between dark and light, and the choice is remembered. Add `?theme=light` to a URL to force light.
 - Click a figure to zoom it, and press Esc to close it.
-- An empty media slot shows a dashed box with the file it expects. Four are empty on purpose: `assets/img/p4-board-sketch.png` (part 3), `p5-asic.png` (part 5b), `p8-a.png` and `p8-b.png` (part 8). Drop a file there and reload.
+- An empty media slot shows a dashed box with the file it expects. Three are empty on purpose: `assets/img/p4-board-sketch.png` (part 3), `p8-a.png` and `p8-b.png` (part 8). Drop a file there and reload.
+- **Part 1** opens with §2.1, CONGA's five design properties, as a numbered list.
 - **Part 2** is a class discussion, not a video: three Figure 1 cards, each with a **Reveal Hint** / **Hide Hint** button. The file is still called `p2-video.html`.
-- **Part 5** has an interactive Figure 6 under the figure, in 5 steps with Pause/Resume (`assets/js/fig6-visualizer.js`, `assets/css/fig6-visualizer.css`). §4, the ASIC implementation, is on its own page, part 5b.
-- No page plays a video right now. `assets/video/lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), is still there if we want it back.
+- **Part 5** has an interactive Figure 6 under the figure, in 5 steps with Pause/Resume (`assets/js/fig6-visualizer.js`, `assets/css/fig6-visualizer.css`).
+- **Part 5b** (ASIC implementation) is §3.2 the DRE with its animation, then §4. The ASIC picture is a solid black 16:9 box until `assets/img/conga-asic.png` exists; then the image shows instead.
+- **Part 7** (Price of Anarchy) is the Nash equilibrium clip, a definition card, our Figure 17 animation, the paper's §6.1 text and Figure 17, the two fixes the paper suggests (Remark 2, sum metric) and a "Fixes and their cost" table you can zoom like a passage.
+- **Videos** (`assets/video/`): `fig1-design-tree`, `fig2-local-vs-global`, `fig3-traffic-matrix` (parts 1 and 3), `dre` (5b), `nash-equilibrium` and `fig17-poa` (7). None autoplays; press `V` or click play. The Nash clip is a scene from *A Beautiful Mind*. `lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), is not used by any page right now.
 - The pages are plain HTML. `lesson/assets/js/lesson.js` holds the list of parts (`PAGES`: titles, leads, minutes) and builds the top bar and the agenda from it. Passages are copied word for word from our reading doc (the CONGA paper; part 8 quotes McClure et al. 2026).
 
 ```
