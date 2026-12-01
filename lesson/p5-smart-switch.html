@@ -30,10 +30,6 @@
 <!-- /passage -->
 <figure class="slot" data-type="image" data-src="assets/img/fig6-system-diagram.png" data-caption="Figure 6"></figure>
 <section class="fig6-viz" id="conga-fig6-visualizer" data-conga-fig6 aria-label="Interactive Figure 6: CONGA system diagram"></section>
-<!-- passage D6b -->
-<section class="reading-card" data-passage="D6b"><h2 class="card-label">§3.2 Discounting Rate Estimator (DRE)</h2><div class="reading-text"><p>The DRE is a simple module for measuring the load of a link. The DRE maintains a register, X, which is incremented for each packet sent over the link by the packet size in bytes, and is decremented periodically (every T<sub>dre</sub>) with a multiplicative factor α between 0 and 1: X ← X × (1 − α). It is easy to show that X is proportional to the rate of traffic over the link; more precisely, if the traffic rate is R, then <mark>X ≈ R · τ</mark>, where τ = T<sub>dre</sub>/α. The DRE algorithm is essentially a first-order low pass filter applied to packet arrivals, with a (1 − e<sup>−1</sup>) rise time of τ. The congestion metric for the link is obtained by <mark>quantizing X/Cτ to 3 bits</mark> (C is the link speed).</p><p>The DRE algorithm is similar to the widely used Exponential Weighted Moving Average (EWMA) mechanism. However, DRE has two key advantages over EWMA: (i) it can be implemented with <mark>just one register</mark> (whereas EWMA requires two); and (ii) the DRE reacts more quickly to traffic bursts (because increments take place immediately upon packet arrivals) while retaining memory of past bursts.</p></div></section>
-<!-- /passage -->
-<figure class="slot" data-type="video" data-src="assets/video/dre.mp4" data-caption="DRE: one register per link"></figure>
     </main>
   </div>
 </body>
