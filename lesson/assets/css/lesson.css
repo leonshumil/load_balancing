@@ -549,7 +549,100 @@ html.reader-open { overflow: hidden; }
 
 /* ---------- p9: discussion, homework questions, takeaways ---------- */
 .discuss, .hw-qs { max-width: calc(var(--text-max) + 2.4rem); }
-.discuss h2, .hw-qs h2, .takeaways h2 { margin-bottom: 0.8rem; }
+.discuss-section { max-width: var(--media-max); }
+.discuss h2, .hw-qs h2, .takeaways h2, .discuss-section > h2 { margin-bottom: 0.9rem; }
+
+/* Discussion Answer toggle & native [hidden] reveal animation */
+.answer-toggle {
+  font-size: 0.72rem;
+  padding: 0.35em 0.75em;
+  border-color: var(--border);
+}
+.answer-toggle:hover { border-color: var(--gold); color: var(--gold-text); }
+.answer-toggle[aria-expanded="true"] {
+  border-color: var(--gold);
+  background: rgba(245, 197, 66, 0.14);
+  color: var(--gold-text);
+}
+.discuss-answer {
+  margin-top: 0.65rem;
+  padding: 0.7rem 0.9rem;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--gold);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.discuss-answer:not([hidden]) {
+  animation: discuss-reveal 0.22s ease;
+}
+@keyframes discuss-reveal {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* 2-column Evolution Takeaways (Classic Cloud vs. AI Era) */
+.take-evo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.2rem;
+  align-items: stretch;
+}
+@media (max-width: 899.98px) {
+  .take-evo-grid { grid-template-columns: minmax(0, 1fr); }
+}
+.evo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  padding: 1.2rem 1.35rem;
+  background: linear-gradient(180deg, var(--panel) 55%, var(--panel-grad) 100%);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--violet);
+  border-radius: var(--radius);
+}
+.evo-card-conga { border-top-color: var(--violet); }
+.evo-card-ai { border-top-color: var(--gold); }
+.evo-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+}
+.evo-head h3 {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+.evo-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 0.7rem;
+}
+.evo-item {
+  position: relative;
+  padding-left: 1.15em;
+  font-size: 0.88rem;
+  line-height: 1.5;
+  color: var(--text);
+}
+.evo-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.52em;
+  width: 0.45em;
+  height: 0.45em;
+  border-radius: 50%;
+  background: var(--violet-soft);
+}
+.evo-card-ai .evo-item::before {
+  background: var(--gold);
+}
 .questions { margin: 0; padding-left: 1.4em; font-size: 1.1rem; }
 .questions li + li { margin-top: 0.6em; }
 .questions li::marker { color: var(--violet-soft); font-weight: 700; }

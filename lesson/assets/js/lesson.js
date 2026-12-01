@@ -444,6 +444,21 @@ var PAGES = [
     });
   }
 
+  function initAnswers() {
+    Array.prototype.forEach.call(document.querySelectorAll("button[data-answer-toggle]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("aria-controls");
+        var box = id ? document.getElementById(id) : null;
+        if (!box) return;
+        var show = box.hasAttribute("hidden");
+        if (show) box.removeAttribute("hidden");
+        else box.setAttribute("hidden", "");
+        btn.setAttribute("aria-expanded", String(show));
+        btn.textContent = show ? "Hide Answer" : "Reveal Answer";
+      });
+    });
+  }
+
   function init() {
     renderTopbar();
     renderIndex();
@@ -455,6 +470,7 @@ var PAGES = [
     document.addEventListener("keydown", onKey);
     initReader();
     initHints();
+    initAnswers();
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

@@ -9,7 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=STIX+Two+Text:wght@400;700&display=swap">
   <link rel="stylesheet" href="assets/css/lesson.css">
+  <link rel="stylesheet" href="assets/css/ai-lb-visualizer.css">
   <script src="assets/js/lesson.js" defer></script>
+  <script src="assets/js/ai-lb-visualizer.js" defer></script>
   <title>Related: load balancing for AI training · CONGA lesson</title>
 </head>
 <body data-page="p8">
@@ -30,8 +32,7 @@
 <!-- passage R8b -->
 <section class="reading-card" data-passage="R8b"><h2 class="card-label">McClure et al. 2026: Abstract, findings</h2><div class="reading-text"><p>We find that load-balancing based on <mark>packet spraying dominates</mark> traditional approaches that load balance traffic at flow, flowlet, or subflow granularities. When comparing host- vs switch-based approaches to packet spraying, we find that they perform similarly in failure-free scenarios but that a <mark>host-based approach dominates under link failure</mark> because of its rapid visibility into end-to-end path conditions. We also identify that no leading approach achieves optimal O(1) queue scaling at maximum utilization.</p></div></section>
 <!-- /passage -->
-<figure class="slot" data-type="image" data-src="assets/img/p8-a.png"></figure>
-<figure class="slot" data-type="image" data-src="assets/img/p8-b.png"></figure>
+<section class="ailb-viz" id="ai-lb-visualizer" data-ai-lb-viz aria-label="Interactive AI Load Balancing Visualizer"></section>
 <aside class="back-box" aria-labelledby="back-h"><h2 id="back-h">Back to CONGA</h2><ul><li>AI collectives have no idle gaps, so flowlets rarely fire.</li><li>CONGA predicted per-packet is optimal with reorder-tolerant transport; RDMA NICs made that real.</li><li>End-to-end visibility still wins under failures, but now it sits at the host.</li></ul></aside>
     </main>
   </div>

@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=STIX+Two+Text:wght@400;700&display=swap">
-  <link rel="stylesheet" href="assets/css/lesson.css">
-  <script src="assets/js/lesson.js" defer></script>
+  <link rel="stylesheet" href="assets/css/lesson.css?v=2">
+  <script src="assets/js/lesson.js?v=2" defer></script>
   <title>Discussion + takeaways · CONGA lesson</title>
 </head>
 <body data-page="p9">
@@ -19,16 +19,84 @@
 
     <div class="title-block">
       <h1>Discussion + takeaways</h1>
-      <p class="goal">Discuss, then three takeaways.</p>
+      <p class="goal">Discuss the classic-cloud vs. AI-era tradeoffs, then wrap up with the key takeaways.</p>
     </div>
 
     <main class="flow">
-<section class="discuss" aria-labelledby="discuss-h"><h2 id="discuss-h">Discussion</h2><ol class="questions"><li>Would CONGA work for AI training traffic? What would you change?</li><li>Where should load balancing live today: switch or host?</li><li>Does a worst-case PoA of 2 matter if experiments are near-optimal?</li><li>Why max and not sum for the path metric?</li></ol></section>
-<section class="hw-qs" aria-labelledby="hwq-h"><h2 id="hwq-h">Your questions from the homework</h2>
-<!-- Add one <li> per student question, e.g.
-     <li>Why does CONGA use 3 bits for the congestion metric?</li> -->
-<ol id="hw-questions"></ol></section>
-<section class="takeaways" aria-labelledby="take-h"><h2 id="take-h">Takeaways</h2><div class="take-grid"><div class="take-card"><span class="take-n">1</span><p>Global beats local under asymmetry.</p></div><div class="take-card"><span class="take-n">2</span><p>Flowlets: finer granularity without reordering.</p></div><div class="take-card"><span class="take-n">3</span><p>Near-optimal (PoA ≤ 2), built in hardware.</p></div></div></section>
+      <section class="discuss-section" aria-labelledby="discuss-h">
+        <h2 id="discuss-h">Class Discussion</h2>
+        <div class="ice-grid">
+          <article class="ice-card">
+            <div class="ice-card-head">
+              <span class="badge badge-violet">Q1</span>
+              <h3 class="ice-topic">The Mixed Cloud Problem</h3>
+            </div>
+            <p class="ice-q">OFAN assumes an isolated AI cluster. What happens if we mix AI training with standard web/TCP traffic?</p>
+            <div class="ice-actions">
+              <button class="btn answer-toggle" type="button" data-answer-toggle aria-expanded="false" aria-controls="ans-q1">Reveal Answer</button>
+            </div>
+            <div class="discuss-answer" id="ans-q1" hidden>
+              OFAN's packet spraying would break standard TCP traffic. This is where CONGA's flowlet approach remains superior and safer for mixed-use data centers.
+            </div>
+          </article>
+
+          <article class="ice-card">
+            <div class="ice-card-head">
+              <span class="badge badge-violet">Q2</span>
+              <h3 class="ice-topic">The Hardware Dependency</h3>
+            </div>
+            <p class="ice-q">Packet spraying assumes the receiver can reorder packets. Does this mean switch-based algorithms like OFAN are "cheating" by relying on end-hosts?</p>
+            <div class="ice-actions">
+              <button class="btn answer-toggle" type="button" data-answer-toggle aria-expanded="false" aria-controls="ans-q2">Reveal Answer</button>
+            </div>
+            <div class="discuss-answer" id="ans-q2" hidden>
+              Yes, they rely entirely on expensive Smart NICs (RDMA) at the receiver to buffer and reorder the chaos. The network isn't truly independent anymore.
+            </div>
+          </article>
+
+          <article class="ice-card">
+            <div class="ice-card-head">
+              <span class="badge badge-violet">Q3</span>
+              <h3 class="ice-topic">The Ultimate Winner</h3>
+            </div>
+            <p class="ice-q">OFAN provides mathematical perfection for queues, but Host-based spraying reacts faster to failures. If you were building a massive AI cluster today, where would you put the brain?</p>
+            <div class="ice-actions">
+              <button class="btn answer-toggle" type="button" data-answer-toggle aria-expanded="false" aria-controls="ans-q3">Reveal Answer</button>
+            </div>
+            <div class="discuss-answer" id="ans-q3" hidden>
+              It's a tradeoff. Math (Switches) gives you stable queues during normal operation, but Speed (Hosts) saves you from catastrophic timeouts during link failures.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="takeaways" aria-labelledby="take-h">
+        <h2 id="take-h">Key Takeaways</h2>
+        <div class="take-evo-grid">
+          <article class="evo-card evo-card-conga">
+            <div class="evo-head">
+              <span class="badge badge-violet">The Classic Cloud</span>
+              <h3>Lessons from CONGA</h3>
+            </div>
+            <ul class="evo-list">
+              <li class="evo-item">Flowlet routing effectively balances global load without breaking TCP in-order constraints.</li>
+              <li class="evo-item">Near-optimal performance (Worst-case PoA ≤ 2) is achieved gracefully in hardware by embracing distributed, leaf-to-leaf intelligence.</li>
+            </ul>
+          </article>
+
+          <article class="evo-card evo-card-ai">
+            <div class="evo-head">
+              <span class="badge badge-gold">The AI Era</span>
+              <h3>Where the World is Advancing</h3>
+            </div>
+            <ul class="evo-list">
+              <li class="evo-item">AI's gapless, synchronized traffic breaks the flowlet paradigm, mandating aggressive packet-level spraying (like OFAN).</li>
+              <li class="evo-item">Smart NICs (RDMA) now handle out-of-order packet assembly at the receiver end, freeing the network to prioritize raw throughput over order.</li>
+              <li class="evo-item">The new research frontier shifts from just avoiding bottlenecks to achieving perfect O(1) queue scaling while maintaining rapid end-to-end failure recovery.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
     </main>
   </div>
 </body>
