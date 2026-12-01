@@ -339,6 +339,14 @@ details.reading-card[open] > summary { margin-bottom: 0.6rem; }
   border-radius: var(--radius-md);
   background: #000;                  /* letterbox: always black */
 }
+.slot video::cue {
+  font-family: var(--font);
+  font-size: 1.05em;
+  line-height: 1.35;
+  color: #FFFFFF;
+  background: rgba(10, 10, 12, 0.82);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
 .slot figcaption {
   max-width: var(--text-max);
   margin: 0.6rem auto 0;

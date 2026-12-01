@@ -244,6 +244,26 @@ var PAGES = [
       : el("img", { alt: caption, loading: "lazy", decoding: "async" });
     media.addEventListener("error", function () { showMissing(fig, src, caption); });
     media.src = src;
+    if (type === "video") {
+      var subSrc = fig.getAttribute("data-subtitles");
+      if (subSrc) {
+        var inline = window.LESSON_SUBTITLES && window.LESSON_SUBTITLES[subSrc];
+        var trackSrc = inline ? URL.createObjectURL(new Blob([inline], { type: "text/vtt" })) : subSrc;
+        var track = el("track", {
+          kind: "subtitles",
+          srclang: fig.getAttribute("data-subtitles-lang") || "en",
+          label: fig.getAttribute("data-subtitles-label") || "English",
+          src: trackSrc,
+          "default": ""
+        });
+        media.appendChild(track);
+        var showTrack = function () {
+          if (media.textTracks && media.textTracks[0]) media.textTracks[0].mode = "showing";
+        };
+        media.addEventListener("loadedmetadata", showTrack);
+        showTrack();
+      }
+    }
     fig.classList.add("is-filled");
     fig.replaceChildren(media);
     if (caption) fig.appendChild(el("figcaption", { text: caption }));
