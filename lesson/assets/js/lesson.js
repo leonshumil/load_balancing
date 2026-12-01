@@ -215,11 +215,30 @@ var PAGES = [
     ]));
   }
 
+  /* L10: an image slot with data-missing="black" shows a solid black 16:9 box (only the expected
+     file name, tiny, in the corner) until the file exists; then the image replaces the box. */
+  function fillBlack(fig, src, caption) {
+    var box = el("div", { class: "slot-black", role: "img", "aria-label": (caption ? caption + ": " : "") + "image not added yet" }, [
+      el("span", { class: "slot-black-path", text: src })
+    ]);
+    fig.classList.add("is-black");
+    fig.replaceChildren(box);
+    if (caption) fig.appendChild(el("figcaption", { text: caption }));
+    var img = el("img", { alt: caption, decoding: "async" });
+    img.addEventListener("load", function () {
+      fig.classList.remove("is-black");
+      fig.classList.add("is-filled");
+      box.replaceWith(img);
+    });
+    img.src = src;
+  }
+
   function fillSlot(fig) {
     var src = fig.getAttribute("data-src");
     var type = fig.getAttribute("data-type");
     var caption = fig.getAttribute("data-caption") || "";
     if (!src) return;
+    if (type === "image" && fig.getAttribute("data-missing") === "black") { fillBlack(fig, src, caption); return; }
     var media = type === "video"
       ? el("video", { controls: "", preload: "metadata", playsinline: "" })
       : el("img", { alt: caption, loading: "lazy", decoding: "async" });

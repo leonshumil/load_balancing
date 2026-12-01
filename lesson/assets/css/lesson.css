@@ -62,6 +62,8 @@
   --paper-rule: #D9D6C6;
   --paper-accent: #2F8F6B;
   --paper-shadow: rgba(0, 0, 0, 0.22);
+  --asic-box: #000000;          /* L10 ASIC placeholder: solid black in both themes */
+  --asic-box-ink: #6B6A75;      /* its tiny file name */
   --highlight: #FFE27A;
   --backdrop: rgba(5, 5, 8, 0.86);
 
@@ -657,3 +659,21 @@ html.reader-open { overflow: hidden; }
 .reader-text .fix-table th, .reader-text .fix-table td { border-bottom-color: var(--border); }
 .reader-text .fix-table .yes { color: var(--label-accent); }
 .reader-text .fix-table .no, .reader-text .table-note { color: var(--muted); }
+
+/* ---------- L10: black ASIC placeholder (data-missing="black") and the §2.1 list ---------- */
+.slot-black {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--asic-box);
+  border-radius: var(--radius-md);
+}
+.slot-black-path {
+  position: absolute;
+  right: 0.9rem;
+  bottom: 0.7rem;
+  font-size: 0.6rem;
+  color: var(--asic-box-ink);
+  font-variant-numeric: tabular-nums;
+}
+.reading-text ol.props > li::marker { font-weight: 700; }
