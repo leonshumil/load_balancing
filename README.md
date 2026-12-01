@@ -60,7 +60,7 @@ node --test tools site/public                  # all tests
 
 ## In-class lesson site (`lesson/`)
 
-The slides we present in class: 2 sessions × 50 min, 9 parts. Each page is one long column: a paper passage, then its figure or video, then the next passage. It runs **on your own computer only**. It lives outside `site/public/`, so GitHub Pages never publishes it, and it has no backend.
+The slides we present in class: 2 sessions × 50 min, 10 pages (parts 1–9, with part 5 split into 5 and 5b). Session 1 is parts 1–5 (47 min), session 2 is 5b–9 (50 min). Each page is one long column: a paper passage, then its figure or video, then the next passage. It runs **on your own computer only**. It lives outside `site/public/`, so GitHub Pages never publishes it, and it has no backend.
 
 Run it from the repo root:
 
@@ -92,15 +92,17 @@ While the reader is open, the page keys above are off. The text size you choose 
 
 - The theme toggle in the top bar switches between dark and light, and the choice is remembered. Add `?theme=light` to a URL to force light.
 - Click a figure to zoom it, and press Esc to close it.
-- An empty media slot shows a dashed box with the file it expects. Four are empty on purpose: `assets/img/p4-board-sketch.png`, `p5-asic.png`, `p8-a.png` and `p8-b.png`. Drop a file there and reload.
-- The video on part 2 is a copy of the homework's video (`site/public/hw/conga-summary.mp4`).
+- An empty media slot shows a dashed box with the file it expects. Four are empty on purpose: `assets/img/p4-board-sketch.png` (part 3), `p5-asic.png` (part 5b), `p8-a.png` and `p8-b.png` (part 8). Drop a file there and reload.
+- **Part 2** is a class discussion, not a video: three Figure 1 cards, each with a **Reveal Hint** / **Hide Hint** button. The file is still called `p2-video.html`.
+- **Part 5** has an interactive Figure 6 under the figure, in 5 steps with Pause/Resume (`assets/js/fig6-visualizer.js`, `assets/css/fig6-visualizer.css`). §4, the ASIC implementation, is on its own page, part 5b.
+- No page plays a video right now. `assets/video/lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), is still there if we want it back.
 - The pages are plain HTML. `lesson/assets/js/lesson.js` holds the list of parts (`PAGES`: titles, leads, minutes) and builds the top bar and the agenda from it. Passages are copied word for word from our reading doc (the CONGA paper; part 8 quotes McClure et al. 2026).
 
 ```
 lesson/
 ├── index.html                 agenda, built from PAGES
-├── p1-why-conga.html … p9-discussion.html
-└── assets/  css/lesson.css · js/lesson.js · img/ · video/
+├── p1-why-conga.html … p9-discussion.html   (plus p5b-implementation.html)
+└── assets/  css/ lesson.css, fig6-visualizer.css · js/ lesson.js, fig6-visualizer.js · img/ · video/
 ```
 
 ## Working together
