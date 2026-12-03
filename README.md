@@ -98,8 +98,8 @@ While the reader is open, the page keys above are off. The text size you choose 
 | Part | Min | Lead | What's on it |
 |---|---|---|---|
 | 1 · Why CONGA: the design space | 14 | A | Three question cards for the class, each followed by its reading (§2.1 the five properties, §2.2, §2.3), then Figure 1 as a 13-step player and the figure itself |
-| 2 · Figures 2 + 3 | 15 | B | §2.4 → Figure 2 → *How to read Figure 2* → a question card "Why not just use WCMP?" → §2.4 (cont.) on static weights → Figure 3 → *How to read Figure 3* |
-| 3 · Reading: leaf-to-leaf + flowlets | 12 | A | §2.5, §2.6, §2.6.1 (flowlet size) → Figure 5 → *How to read Figure 5* |
+| 2 · Figures 2 + 3 | 15 | B | Visual first, then the paper: Figure 2 as a 5-step player (ECMP, local-only, CONGA side by side) → Figure 2 → §2.4 → a question card "Why not just use WCMP?" → Figure 3 as a 6-step player → Figure 3 → §2.4 (cont.) on static weights |
+| 3 · Reading: leaf-to-leaf + flowlets | 12 | A | §2.5, §2.6, §2.6.1 (flowlet size) → Figure 5 → an analogy card, "Figure 5 as trains on two tracks" |
 | 4 · The smart switch | 9 | A | §3, Figure 6 and an interactive Figure 6 in 5 steps (`assets/js/fig6-visualizer.js`) |
 | 5 · Evaluation | 15 | B | A legend of the four schemes, then Figure 8, Figure 10, Figure 11 (link failure) and Figure 13 (Incast), each after its passage |
 | 6 · Price of Anarchy | 13 | A | The Nash equilibrium clip, a definition card, our Figure 17 animation as a 9-step player, §6.1 and Figure 17, the two fixes the paper suggests and a "Fixes and their cost" table you can zoom |
@@ -111,11 +111,11 @@ While the reader is open, the page keys above are off. The text size you choose 
 
 The appendix has no timer. Its top bar says "Appendix A/B/C", and it's reached from the index, not with `→`.
 
-- **How to read Figure N** boxes (violet, with a magnifier icon) walk the class through Figures 2, 3 and 5: what you see, numbered steps, the takeaway. They're always open and zoom like a passage. Their text comes word for word from `howto-figs.md`.
+- The **analogy card** on part 3 (violet tint, left edge, numbered list) explains Figure 5 with trains on two tracks. It's always open and zooms like a passage. Its text comes word for word from `fig5-analogy.md`.
 - Figures 2, 3 and 5 are shown at the full content width; click to zoom.
-- **Step player** (part 1, Figure 1 in 13 steps; part 6, the Nash trap in 9): one short clip per step. **▶ Next** (or `N`, or a click on the video) plays the next step once and holds its last frame; **◀ Back** (`B`) replays the previous step; **↺ Restart** goes back to step 1. `N` and `B` work while the mouse is over the player or it has focus; `←` / `→` still change part. To use it elsewhere, add `<figure class="step-player" data-steps="9" data-src-pattern="assets/video/poa-steps/step{nn}.mp4" data-caption="…"></figure>` (`{nn}` = 01, 02 …).
+- **Step player** (part 1, Figure 1 in 13 steps; part 2, Figure 2 in 5 and Figure 3 in 6; part 6, the Nash trap in 9): one short clip per step. **▶ Next** (or `N`, or a click on the video) plays the next step once and holds its last frame; **◀ Back** (`B`) replays the previous step; **↺ Restart** goes back to step 1. `N` and `B` work while the mouse is over the player or it has focus; `←` / `→` still change part. To use it elsewhere, add `<figure class="step-player" data-steps="9" data-src-pattern="assets/video/poa-steps/step{nn}.mp4" data-caption="…"></figure>` (`{nn}` = 01, 02 …).
 
-- **Videos** (`assets/video/`): `fig1-steps/step01–13` (part 1), `nash-equilibrium` and `poa-steps/step01–09` (part 6), `dre` (appendix A), `fig2-local-vs-global` and `fig3-traffic-matrix` (appendix C). None autoplays; press `V` or click play. The Nash clip is a scene from *A Beautiful Mind*, with English subtitles (`assets/js/subtitles.js`). `lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), `fig1-design-tree.mp4` and `fig17-poa.mp4`, the one-piece Figure 1 and Figure 17 animations, are not used by any page right now.
+- **Videos** (`assets/video/`): `fig1-steps/step01–13` (part 1), `fig2-steps/step01–05` and `fig3-steps/step01–06` (part 2), `nash-equilibrium` and `poa-steps/step01–09` (part 6), `dre` (appendix A), `fig2-local-vs-global` and `fig3-traffic-matrix` (appendix C). None autoplays; press `V` or click play. The Nash clip is a scene from *A Beautiful Mind*, with English subtitles (`assets/js/subtitles.js`). `lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), `fig1-design-tree.mp4` and `fig17-poa.mp4`, the one-piece Figure 1 and Figure 17 animations, are not used by any page right now.
 - The pages are plain HTML. `lesson/assets/js/lesson.js` holds the list of parts (`PAGES`: titles, leads, minutes) and of appendix pages (`APPENDIX`), and builds the top bar and the agenda from them. Passages are copied word for word from our reading doc (the CONGA paper; part 8 quotes McClure et al. 2026).
 
 ```
