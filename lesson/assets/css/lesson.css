@@ -873,3 +873,7 @@ html.reader-open { overflow: hidden; }
 .howto-text ul, .howto-text ol { padding-left: 1.4em; }
 .howto-text .howto-source { margin-top: 0.8em; font-size: 0.8em; color: var(--muted); }
 .reader-label .howto-icon { margin-right: 0.4em; vertical-align: -0.1em; }
+
+/* ---------- L13: a question card with a small source line under the question (p2, before D3b) ---------- */
+.q-body { min-width: 0; }
+.q-sub { margin: 0.5rem 0 0; font: 400 0.85rem/1.5 var(--font); color: var(--muted); }
