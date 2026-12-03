@@ -826,7 +826,7 @@ html.reader-open { overflow: hidden; }
 .session-appendix .part-card { grid-template-columns: 2.2rem minmax(0, 1fr); }
 @media (max-width: 1099.98px) { .session-appendix .part-list { grid-template-columns: minmax(0, 1fr); } }
 
-/* ---------- L12: big figures, step player, how-to-read boxes ---------- */
+/* ---------- L12: big figures, step player ---------- */
 /* Figures 2, 3, 5: the full content width (up to 1100px), one per row; click zooms as before */
 .slot.slot-big { width: 100%; }
 .slot.slot-big img { width: 100%; max-height: none; }
@@ -854,25 +854,22 @@ html.reader-open { overflow: hidden; }
 .step-buttons .btn:disabled { opacity: 0.4; cursor: default; }
 .step-player figcaption { margin: 0.6rem auto 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
 
-/* how to read Figure N: always open, zoomable (it is a .reading-card), but tinted and edged so it never
-   looks like a paper passage */
-.reading-card.howto-card {
+/* L14: an analogy card (p3, after Figure 5): calmer than a question card — tinted, a left accent edge,
+   bold title, numbered list; always open and zoomable (it is a .reading-card) */
+.reading-card.analogy-card {
   background: var(--violet-fill);
   color: var(--text);
   border-left: 5px solid var(--violet);
   box-shadow: none;
   font-family: var(--font-serif);    /* keeps the 72ch measure of the cards */
 }
-.howto-card .card-label { color: var(--violet-soft); }
-[data-theme="light"] .howto-card .card-label { color: var(--violet); }
-.howto-icon { width: 1.1em; height: 1.1em; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
-.howto-card .howto-text { font-size: 0.95rem; color: var(--text); }
-.howto-text { font-family: var(--font); }
-.howto-text h3 { margin: 0.9em 0 0.3em; font-size: 1em; font-weight: 700; }
-.howto-text h3:first-child { margin-top: 0; }
-.howto-text ul, .howto-text ol { padding-left: 1.4em; }
-.howto-text .howto-source { margin-top: 0.8em; font-size: 0.8em; color: var(--muted); }
-.reader-label .howto-icon { margin-right: 0.4em; vertical-align: -0.1em; }
+.analogy-card .card-label { font-size: 1rem; letter-spacing: 0; color: var(--violet-soft); }
+[data-theme="light"] .analogy-card .card-label { color: var(--violet); }
+.analogy-card .analogy-text { font-size: 0.95rem; color: var(--text); }
+.analogy-text { font-family: var(--font); }
+.analogy-text ol { padding-left: 1.4em; }
+.analogy-text li + li { margin-top: 0.5em; }
+.analogy-text .analogy-oneline { margin-top: 0.9em; }
 
 /* ---------- L13: a question card with a small source line under the question (p2, before D3b) ---------- */
 .q-body { min-width: 0; }
