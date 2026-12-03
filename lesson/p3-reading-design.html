@@ -29,7 +29,11 @@
 <!-- passage D5 -->
 <section class="reading-card" data-passage="D5"><h2 class="card-label">§2.6 Why Flowlet Switching?</h2><div class="reading-text"><p>CONGA also employs flowlet switching, an idea first introduced by Kandula et al. [27]. Flowlets are bursts of packets from a flow that are separated by large enough gaps (see Figure 4). Specifically, if the idle interval between two bursts of packets is <mark>larger than the maximum difference in latency among the paths</mark>, then the second burst can be sent along a different path than the first without reordering packets. Thus flowlets provide a higher granularity alternative to flows for load balancing (without causing reordering).</p></div></section>
 <!-- /passage -->
-<figure class="slot" data-type="image" data-src="assets/img/fig5-flowlet-sizes.png" data-caption="Figure 5"></figure>
+<!-- passage D5b -->
+<section class="reading-card" data-passage="D5b"><h2 class="card-label">§2.6.1 Measurement analysis: flowlet size (Figure 5)</h2><div class="reading-text"><p>We study the applicability of flowlet switching in datacenters using measurements from actual production datacenters. We instrument a production cluster with over 4500 virtualized and bare metal hosts across ∼30 racks of servers to obtain packet traces of traffic flows through the network core.</p><p>Figure 5 shows the distribution of the data bytes versus flowlet size for three choices of flowlet inactivity gap: 250ms, 500µs, and 100µs. Since it is unlikely that we would see a gap larger than 250ms in the same application-level flow, the line <mark>"Flow (250ms)" essentially corresponds to how the bytes are spread across flows</mark>. The plot shows that balancing flowlets gives significantly more fine-grained control than balancing flows. Even with an inactivity gap of 500µs, which is quite large and poses little risk of packet reordering in datacenters, we see <mark>nearly two orders of magnitude</mark> reduction in the size of transfers that cover most of the data: 50% of the bytes are in flows larger than ∼30MB, but this number reduces to ∼500KB for "Flowlet (500µs)".</p></div></section>
+<!-- /passage -->
+<figure class="slot slot-big" data-type="image" data-src="assets/img/fig5-flowlet-sizes.png" data-caption="Figure 5"></figure>
+<!-- howto F5 -->
     </main>
   </div>
 </body>
