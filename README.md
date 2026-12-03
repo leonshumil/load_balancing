@@ -60,7 +60,7 @@ node --test tools site/public                  # all tests
 
 ## In-class lesson site (`lesson/`)
 
-The slides we present in class: 2 sessions × 50 min, 10 pages (parts 1–9, with part 5 split into 5 and 5b). Session 1 is parts 1–5 (47 min), session 2 is 5b–9 (50 min). Each page is one long column: a paper passage, then its figure or video, then the next passage. It runs **on your own computer only**. It lives outside `site/public/`, so GitHub Pages never publishes it, and it has no backend.
+The slides we present in class: 8 timed parts in 2 sessions × 50 min (session 1 is parts 1–4, session 2 is parts 5–8), plus an untimed appendix (A, B, C) for questions that go deeper. Each page is one long column: a paper passage, then its figure or video, then the next passage. It runs **on your own computer only**. It lives outside `site/public/`, so GitHub Pages never publishes it, and it has no backend.
 
 Run it from the repo root:
 
@@ -72,7 +72,7 @@ Open http://localhost:8001 and keep the terminal open while you present. Without
 
 | Key | Does |
 |---|---|
-| `→` / `←` | Next / previous part (on the index, `→` opens part 1) |
+| `→` / `←` | Next / previous part (on the index, `→` opens part 1; on part 8, `→` goes back to the index). In the appendix they move between A, B and C. |
 | `I` or `Home` | Back to the index |
 | `T` (or click ⏱) / `R` | Start-pause / reset the part timer. It turns gold at 2:00 left and red at 0:00. |
 | `V` | Play or pause the page's first video |
@@ -92,20 +92,33 @@ While the reader is open, the page keys above are off. The text size you choose 
 
 - The theme toggle in the top bar switches between dark and light, and the choice is remembered. Add `?theme=light` to a URL to force light.
 - Click a figure to zoom it, and press Esc to close it.
-- An empty media slot shows a dashed box with the file it expects. Three are empty on purpose: `assets/img/p4-board-sketch.png` (part 3), `p8-a.png` and `p8-b.png` (part 8). Drop a file there and reload.
-- **Part 1** opens with §2.1, CONGA's five design properties, as a numbered list.
-- **Part 2** is a class discussion, not a video: three Figure 1 cards, each with a **Reveal Hint** / **Hide Hint** button. The file is still called `p2-video.html`.
-- **Part 5** has an interactive Figure 6 under the figure, in 5 steps with Pause/Resume (`assets/js/fig6-visualizer.js`, `assets/css/fig6-visualizer.css`).
-- **Part 5b** (ASIC implementation) is §4 and the ASIC picture, then §3.2 the DRE with its animation. The ASIC picture is a solid black 16:9 box until `assets/img/conga-asic.png` exists; then the image shows instead.
-- **Part 7** (Price of Anarchy) is the Nash equilibrium clip, a definition card, our Figure 17 animation, the paper's §6.1 text and Figure 17, the two fixes the paper suggests (Remark 2, sum metric) and a "Fixes and their cost" table you can zoom like a passage.
-- **Videos** (`assets/video/`): `fig1-design-tree`, `fig2-local-vs-global`, `fig3-traffic-matrix` (parts 1 and 3), `dre` (5b), `nash-equilibrium` and `fig17-poa` (7). None autoplays; press `V` or click play. The Nash clip is a scene from *A Beautiful Mind*. `lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), is not used by any page right now.
-- The pages are plain HTML. `lesson/assets/js/lesson.js` holds the list of parts (`PAGES`: titles, leads, minutes) and builds the top bar and the agenda from it. Passages are copied word for word from our reading doc (the CONGA paper; part 8 quotes McClure et al. 2026).
+- An empty media slot shows a dashed box with the file it expects. One is empty on purpose: `assets/img/p4-board-sketch.png` (part 2). Drop a file there and reload.
+
+| Part | Min | Lead | What's on it |
+|---|---|---|---|
+| 1 · Why CONGA: the design space | 14 | A | Three question cards for the class, each followed by its reading (§2.1 the five properties, §2.2, §2.3), then the Figure 1 animation and figure |
+| 2 · Figures 2 + 3 | 15 | B | §2.4, Figure 2, Figure 3, a slot for the board sketch |
+| 3 · Reading: leaf-to-leaf + flowlets | 12 | A | §2.5, §2.6, Figure 5 |
+| 4 · The smart switch | 9 | A | §3, Figure 6 and an interactive Figure 6 in 5 steps (`assets/js/fig6-visualizer.js`) |
+| 5 · Evaluation | 15 | B | A legend of the four schemes, then Figure 8, Figure 10, Figure 11 (link failure) and Figure 13 (Incast), each after its passage |
+| 6 · Price of Anarchy | 13 | A | The Nash equilibrium clip, a definition card, our Figure 17 animation, §6.1 and Figure 17, the two fixes the paper suggests and a "Fixes and their cost" table you can zoom |
+| 7 · Load balancing for AI training | 10 | B | McClure et al. 2026, with an interactive player (`assets/js/ai-lb-visualizer.js`) |
+| 8 · Discussion + takeaways | 12 | A+B | Three questions with **Reveal Answer**, then the takeaways in two columns |
+| **Appendix A** · ASIC implementation | – | – | §4, the ASIC picture, then §3.2 the DRE with its animation. The ASIC picture is a solid black 16:9 box until `assets/img/conga-asic.png` exists. |
+| **Appendix B** · More evaluation | – | – | §5 schemes, §5.1 testbed, Figures 7, 9 and 12 |
+| **Appendix C** · Figure 2 + 3 animations | – | – | The two animations taken out of part 2 |
+
+The appendix has no timer. Its top bar says "Appendix A/B/C", and it's reached from the index, not with `→`.
+
+- **Videos** (`assets/video/`): `fig1-design-tree` (part 1), `nash-equilibrium` and `fig17-poa` (part 6), `dre` (appendix A), `fig2-local-vs-global` and `fig3-traffic-matrix` (appendix C). None autoplays; press `V` or click play. The Nash clip is a scene from *A Beautiful Mind*, with English subtitles (`assets/js/subtitles.js`). `lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), is not used by any page right now.
+- The pages are plain HTML. `lesson/assets/js/lesson.js` holds the list of parts (`PAGES`: titles, leads, minutes) and of appendix pages (`APPENDIX`), and builds the top bar and the agenda from them. Passages are copied word for word from our reading doc (the CONGA paper; part 8 quotes McClure et al. 2026).
 
 ```
 lesson/
 ├── index.html                 agenda, built from PAGES
-├── p1-why-conga.html … p9-discussion.html   (plus p5b-implementation.html)
-└── assets/  css/ lesson.css, fig6-visualizer.css · js/ lesson.js, fig6-visualizer.js · img/ · video/
+├── p1-why-conga.html … p8-discussion.html   the 8 timed parts
+├── a1-asic.html · a2-more-evaluation.html · a3-animations.html   the appendix
+└── assets/  css/ · js/ lesson.js, fig6-visualizer.js, ai-lb-visualizer.js, subtitles.js · img/ · video/
 ```
 
 ## Working together

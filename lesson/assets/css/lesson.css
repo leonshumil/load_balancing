@@ -778,3 +778,50 @@ html.reader-open { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .reading-text ol.props > li::marker { font-weight: 700; }
+
+/* ---------- L11: question cards (p1), legend box (p5), appendix row on the index ---------- */
+/* a question to the class: accent outline, a "?" disc, big accent text; not paper, so it never reads as a passage */
+.q-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1.1rem;
+  max-width: calc(var(--text-max) + 2.4rem);
+  padding: 1.2rem 1.5rem;
+  background: var(--violet-fill);
+  border: 2px solid var(--violet);
+  border-radius: var(--radius);
+  font-family: var(--font-serif);   /* box measured like .reading-card, so 72ch lines up; text inside is sans */
+  font-size: 1rem;
+}
+.q-icon {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 2.8rem;
+  border-radius: 50%;
+  background: var(--violet);
+  color: var(--on-accent);
+  font: 700 1.6rem/1 var(--font);
+}
+.q-text { margin: 0; font-family: var(--font); font-size: 1.5rem; font-weight: 700; line-height: 1.35; color: var(--violet-soft); }
+[data-theme="light"] .q-text { color: var(--violet); }
+
+/* small plain-text legend (not a passage) */
+.legend-box {
+  max-width: calc(var(--text-max) + 2.4rem);
+  padding: 0.8rem 1.1rem;
+  background: var(--panel-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font-serif);   /* same 72ch measure as the cards below */
+  color: var(--text);
+}
+.legend-box ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.25rem; font: 400 0.85rem/1.5 var(--font); }
+.legend-box b { color: var(--gold-text); }
+
+/* the appendix spans both session columns; its cards sit three across */
+.session-appendix { grid-column: 1 / -1; }
+.session-appendix .part-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.session-appendix .part-card { grid-template-columns: 2.2rem minmax(0, 1fr); }
+@media (max-width: 1099.98px) { .session-appendix .part-list { grid-template-columns: minmax(0, 1fr); } }
