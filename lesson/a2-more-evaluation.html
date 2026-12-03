@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>/* theme before first paint: ?theme=light|dark, else the saved choice, else dark */try{var t=new URLSearchParams(location.search).get("theme")||localStorage.getItem("lesson-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=STIX+Two+Text:wght@400;700&display=swap">
+  <link rel="stylesheet" href="assets/css/lesson.css">
+  <script src="assets/js/lesson.js" defer></script>
+  <title>Appendix B: more evaluation · CONGA lesson</title>
+</head>
+<body data-page="a2">
+  <div class="page">
+    <!-- rendered from PAGES by lesson.js (renderTopbar) -->
+    <header id="topbar"></header>
+
+    <div class="title-block">
+      <h1>Appendix B: more evaluation</h1>
+    </div>
+
+    <main class="flow">
+<!-- passage E0 -->
+<section class="reading-card" data-passage="E0"><h2 class="card-label">§5 Schemes compared</h2><div class="reading-text"><p>Schemes compared: We compare CONGA, <mark>CONGA-Flow</mark>, ECMP, and MPTCP [41], the state-of-the-art multipath transport protocol. CONGA and <mark>CONGA-Flow</mark> differ only in their choice of the flowlet inactivity timeout. CONGA uses the default value: T<sub>fl</sub> = 500µs. <mark>CONGA-Flow</mark> however uses T<sub>fl</sub> = 13ms which is greater than the maximum path latency in our testbed and ensures no packet reordering. <mark>CONGA-Flow</mark>’s large timeout effectively implies one load balancing decision per flow, similar to ECMP. Of course, in contrast to ECMP, decisions in <mark>CONGA-Flow</mark> are informed by the path congestion metrics.</p></div></section>
+<!-- /passage -->
+<!-- passage E1 -->
+<section class="reading-card" data-passage="E1"><h2 class="card-label">§5.1 Testbed (Figure 7)</h2><div class="reading-text"><p>Our testbed consists of 64 servers and four switches (two leaves and two spines). As shown in Figure 7, the servers are organized in two racks (32 servers each) and attach to the leaf switches with 10Gbps links. In the baseline topology (Figure 7(a)), the leaf switches connect to each spine switch with two 40Gbps uplinks. Note that there is a <mark>2:1 oversubscription</mark> at the Leaf level, typical of today’s datacenter deployments. We also consider the asymmetric topology in Figure 7(b) where one of the links between Leaf 1 and Spine 1 is down.</p></div></section>
+<!-- /passage -->
+<figure class="slot" data-type="image" data-src="assets/img/fig7-testbed.png" data-caption="Figure 7: testbed"></figure>
+<figure class="slot" data-type="image" data-src="assets/img/fig9-enterprise-fct.png" data-caption="Figure 9: enterprise workload, baseline"></figure>
+<figure class="slot" data-type="image" data-src="assets/img/fig12-imbalance.png" data-caption="Figure 12: uplink throughput imbalance"></figure>
+    </main>
+  </div>
+</body>
+</html>

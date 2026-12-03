@@ -12,7 +12,7 @@
   <script src="assets/js/lesson.js" defer></script>
   <title>Evaluation · CONGA lesson</title>
 </head>
-<body data-page="p6">
+<body data-page="p5">
   <div class="page">
     <!-- rendered from PAGES by lesson.js (renderTopbar) -->
     <header id="topbar"></header>
@@ -23,25 +23,19 @@
     </div>
 
     <main class="flow">
-<!-- passage E0 -->
-<section class="reading-card" data-passage="E0"><h2 class="card-label">§5 Schemes compared</h2><div class="reading-text"><p>Schemes compared: We compare CONGA, <mark>CONGA-Flow</mark>, ECMP, and MPTCP [41], the state-of-the-art multipath transport protocol. CONGA and <mark>CONGA-Flow</mark> differ only in their choice of the flowlet inactivity timeout. CONGA uses the default value: T<sub>fl</sub> = 500µs. <mark>CONGA-Flow</mark> however uses T<sub>fl</sub> = 13ms which is greater than the maximum path latency in our testbed and ensures no packet reordering. <mark>CONGA-Flow</mark>’s large timeout effectively implies one load balancing decision per flow, similar to ECMP. Of course, in contrast to ECMP, decisions in <mark>CONGA-Flow</mark> are informed by the path congestion metrics.</p></div></section>
-<!-- /passage -->
-<!-- passage E1 -->
-<section class="reading-card" data-passage="E1"><h2 class="card-label">§5.1 Testbed (Figure 7)</h2><div class="reading-text"><p>Our testbed consists of 64 servers and four switches (two leaves and two spines). As shown in Figure 7, the servers are organized in two racks (32 servers each) and attach to the leaf switches with 10Gbps links. In the baseline topology (Figure 7(a)), the leaf switches connect to each spine switch with two 40Gbps uplinks. Note that there is a <mark>2:1 oversubscription</mark> at the Leaf level, typical of today’s datacenter deployments. We also consider the asymmetric topology in Figure 7(b) where one of the links between Leaf 1 and Spine 1 is down.</p></div></section>
-<!-- /passage -->
-<figure class="slot" data-type="image" data-src="assets/img/fig7-8-testbed-workloads.png" data-caption="Figures 7 + 8"></figure>
+<aside class="legend-box" aria-label="Schemes compared"><ul><li><b>ECMP:</b> hashes each flow to a path.</li><li><b>MPTCP:</b> 8 subflows per connection, at the host.</li><li><b>CONGA:</b> flowlets, gap 500 µs.</li><li><b>CONGA-Flow:</b> CONGA with a 13 ms gap, so one decision per flow.</li></ul></aside>
 <!-- passage E2 -->
 <section class="reading-card" data-passage="E2"><h2 class="card-label">§5.2 Empirical workloads (Figure 8)</h2><div class="reading-text"><p>Specifically, we consider the two flow size distributions shown in Figure 8. The first distribution is derived from packet traces from our own datacenters (§2.6) and represents a large enterprise workload. The second distribution is from a large cluster running data mining jobs [18]. Note that both distributions are <mark>heavy-tailed</mark>: A small fraction of the flows contribute most of the data. Particularly, the data-mining distribution has a very heavy tail with 95% of all data bytes belonging to ∼3.6% of flows that are larger than 35MB.</p></div></section>
 <!-- /passage -->
+<figure class="slot" data-type="image" data-src="assets/img/fig8-workloads.png" data-caption="Figure 8: flow size distributions"></figure>
 <!-- passage E3 -->
 <section class="reading-card" data-passage="E3"><h2 class="card-label">§5.2.1 Baseline (Figures 9 and 10)</h2><div class="reading-text"><p>Analysis: The above results suggest a <mark>tradeoff with MPTCP</mark> between achieving good load balancing in the core of the fabric and managing congestion at the edge. Essentially, while using 8 sub-flows per connection helps MPTCP achieve better load balancing, it also increases congestion at the edge links because the multiple sub-flows cause more burstiness. Further, as observed by Raiciu et al. [41], the small sub-flow window sizes for short flows increases the chance of timeouts. This hurts the performance of short flows which are more sensitive to additional latency and packet drops. CONGA on the other hand does not have this problem since it does not change the congestion control behavior of TCP.</p></div></section>
 <!-- /passage -->
-<figure class="slot" data-type="image" data-src="assets/img/fig9-10-baseline-fct.png" data-caption="Figures 9 + 10"></figure>
+<figure class="slot" data-type="image" data-src="assets/img/fig10-datamining-fct.png" data-caption="Figure 10: data-mining workload, baseline"></figure>
 <!-- passage E4 -->
 <section class="reading-card is-main" data-passage="E4"><h2 class="card-label">§5.2.2 Impact of link failure (Figure 11) <span class="badge badge-key">key result</span></h2><div class="reading-text"><p>We now repeat both workloads for the asymmetric topology when a fabric link fails (Figure 7(b)). The overall average FCT for both workloads is shown in Figure 11.</p><p>The other adaptive schemes are significantly better than ECMP with the asymmetric topology because they shift traffic to the lesser congested paths (through Spine 0) and can thus handle the offered load. CONGA is particularly robust to the link failure, achieving up to ∼30% lower overall average FCT than MPTCP in the enterprise workload and close to 2× lower in the data-mining workload at 70% load. CONGA-Flow is also better than MPTCP even though it does not split flows. This is because CONGA <mark>proactively detects high utilization paths before congestion occurs</mark> and adjusts traffic accordingly, whereas <mark>MPTCP is reactive</mark> and only adjusts when sub-flows on congested paths experience packet drops.</p></div></section>
 <!-- /passage -->
 <figure class="slot" data-type="image" data-src="assets/img/fig11-link-failure.png" data-caption="Figure 11: impact of link failure"></figure>
-<figure class="slot" data-type="image" data-src="assets/img/fig12-imbalance.png" data-caption="Figure 12"></figure>
 <!-- passage E5 -->
 <section class="reading-card is-main" data-passage="E5"><h2 class="card-label">§5.3 Incast (Figure 13) <span class="badge badge-key">key result</span></h2><div class="reading-text"><p>We now dig deeper into this issue for Incast traffic patterns that are common in datacenters [4].</p><p>A client process residing on one of the servers repeatedly makes requests for a 10MB file striped across N other servers. The servers each respond with 10MB/N of data in a synchronized fashion causing Incast. We measure the effective throughput at the client for different “fan-in” values, N, ranging from 1 to 63.</p><p>The plots confirm that <mark>MPTCP significantly degrades performance in Incast scenarios</mark>. For instance, with minRTO = 200ms, MPTCP’s throughput degrades to less than 30% for large fan-in with 1500B packets and just 5% with 9000B packets. Reducing minRTO to 1ms mitigates the problem to some extent with standard packets, but even reducing minRTO does not prevent significant throughput loss with jumbo frames. CONGA + TCP achieves <mark>2–8× better throughput</mark> than MPTCP in similar settings.</p></div></section>
 <!-- /passage -->

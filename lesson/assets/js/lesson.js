@@ -2,18 +2,22 @@
    when opened straight from disk (file://).
    L1 PAGES + top bar + agenda · L4 media slots, zoom, keys, timer · L6 theme toggle, scroll progress. */
 
-/* Single source of truth for the 9 parts (specs/lesson/00-context.md, "Pages"). */
+/* Single source of truth for the 8 timed parts (L11: 50 + 50 min) and the untimed appendix. */
 var PAGES = [
-  { id: "p1", file: "p1-why-conga.html",        title: "Why CONGA?",                               session: 1, lead: "A",   min: 10 },
-  { id: "p2", file: "p2-video.html",            title: "Class Discussion: CONGA's Design Space",        session: 1, lead: "B",   min: 5 },
-  { id: "p3", file: "p3-why-local-isnt-enough.html", title: "Figures 2 + 3: why local isn't enough", session: 1, lead: "B", min: 12 },
-  { id: "p4", file: "p4-reading-design.html",   title: "Reading: leaf-to-leaf + flowlets (§2.5, §2.6)", session: 1, lead: "A", min: 10 },
-  { id: "p5",  file: "p5-smart-switch.html",   title: "The smart switch: design (§3)", session: 1, lead: "A",   min: 10 },
-  { id: "p5b", file: "p5b-implementation.html", title: "ASIC implementation (§4)",     session: 2, lead: "A",   min: 2 },
-  { id: "p6", file: "p6-evaluation.html",       title: "Evaluation",                               session: 2, lead: "B",   min: 20 },
-  { id: "p7", file: "p7-price-of-anarchy.html", title: "Price of Anarchy",                         session: 2, lead: "A",   min: 10 },
-  { id: "p8", file: "p8-ai-training.html",      title: "Related: load balancing for AI training",  session: 2, lead: "B",   min: 8 },
-  { id: "p9", file: "p9-discussion.html",       title: "Discussion + takeaways",                   session: 2, lead: "A+B", min: 10 }
+  { id: "p1", file: "p1-why-conga.html",             title: "Why CONGA: the design space",                   session: 1, lead: "A",   min: 14 },
+  { id: "p2", file: "p2-why-local-isnt-enough.html", title: "Figures 2 + 3: why local isn't enough",         session: 1, lead: "B",   min: 15 },
+  { id: "p3", file: "p3-reading-design.html",        title: "Reading: leaf-to-leaf + flowlets (§2.5, §2.6)", session: 1, lead: "A",   min: 12 },
+  { id: "p4", file: "p4-smart-switch.html",          title: "The smart switch: design (§3)",                 session: 1, lead: "A",   min: 9 },
+  { id: "p5", file: "p5-evaluation.html",            title: "Evaluation",                                    session: 2, lead: "B",   min: 15 },
+  { id: "p6", file: "p6-price-of-anarchy.html",      title: "Price of Anarchy",                              session: 2, lead: "A",   min: 13 },
+  { id: "p7", file: "p7-ai-training.html",           title: "Related: load balancing for AI training",       session: 2, lead: "B",   min: 10 },
+  { id: "p8", file: "p8-discussion.html",            title: "Discussion + takeaways",                        session: 2, lead: "A+B", min: 12 }
+];
+/* Appendix: not timed, not in the main ← → flow; ← → move between a1..a3. */
+var APPENDIX = [
+  { id: "a1", file: "a1-asic.html",            letter: "A", title: "Appendix A: ASIC implementation (§4)" },
+  { id: "a2", file: "a2-more-evaluation.html", letter: "B", title: "Appendix B: more evaluation" },
+  { id: "a3", file: "a3-animations.html",      letter: "C", title: "Appendix C: Figure 2 + 3 animations" }
 ];
 
 (function () {
@@ -41,6 +45,18 @@ var PAGES = [
     for (var i = 0; i < PAGES.length; i++) if (PAGES[i].id === id) return i;
     return -1;
   }
+
+  /* where this page sits: { list, i, p, appendix } (main parts or appendix), or null on the index */
+  function locate(id) {
+    var i = pageIndex(id);
+    if (i >= 0) return { list: PAGES, i: i, p: PAGES[i], appendix: false };
+    for (var j = 0; j < APPENDIX.length; j++) if (APPENDIX[j].id === id) return { list: APPENDIX, i: j, p: APPENDIX[j], appendix: true };
+    return null;
+  }
+  /* ← / → targets: the neighbour in the same list; the ends go back to the index
+     (p1 ← and a1 ← as before; p8 → and a3 → per L11) */
+  function prevFile(at) { return at.i > 0 ? at.list[at.i - 1].file : "index.html"; }
+  function nextFile(at) { return at.i < at.list.length - 1 ? at.list[at.i + 1].file : "index.html"; }
 
   // A = violet, B = lavender, A+B = outlined (gold stays for minutes, as in the homework)
   function leadBadge(lead) {
@@ -125,35 +141,37 @@ var PAGES = [
     return t;
   }
 
-  /* ---------- top bar: "S1 · Part 4/9 · Lead B · ⏱ 16:00" | theme ← prev index next → ---------- */
+  /* ---------- top bar: "S1 · Part 4/8 · Lead B · ⏱ 9:00" (appendix: "Appendix A") | theme ← prev index next → ---------- */
   function renderTopbar() {
     var host = document.getElementById("topbar");
-    var i = pageIndex(document.body.getAttribute("data-page"));
-    if (!host || i < 0) return;
-    var p = PAGES[i];
-    var prev = PAGES[i - 1];
-    var next = PAGES[i + 1];
+    var at = locate(document.body.getAttribute("data-page"));
+    if (!host || !at) return;
+    var p = at.p, i = at.i;
+    var prev = at.i > 0 ? at.list[at.i - 1].file : null;   // p1 / a1: no prev button (← still goes to the index)
+    var next = nextFile(at);                                 // p8 / a3: next → the index
     var sep = function () { return el("span", { class: "sep", "aria-hidden": "true", text: "·" }); };
-    timer = makeTimer(p.min);
+    timer = at.appendix ? null : makeTimer(p.min);
 
     host.className = "topbar";
     host.replaceChildren(
-      el("div", { class: "topbar-meta" }, [
-        el("span", { text: "S" + p.session }), sep(),
-        el("span", { text: "Part " + (i + 1) + "/" + PAGES.length }), sep(),
-        leadBadge(p.lead), sep(),
-        timer.btn
-      ]),
-      el("nav", { class: "topbar-nav", "aria-label": "Lesson parts" }, [
+      el("div", { class: "topbar-meta" }, at.appendix
+        ? [el("span", { text: "Appendix " + p.letter })]
+        : [
+          el("span", { text: "S" + p.session }), sep(),
+          el("span", { text: "Part " + (i + 1) + "/" + PAGES.length }), sep(),
+          leadBadge(p.lead), sep(),
+          timer.btn
+        ]),
+      el("nav", { class: "topbar-nav", "aria-label": at.appendix ? "Appendix pages" : "Lesson parts" }, [
         themeToggle(),
-        navLink("← prev", prev && prev.file, "prev"),
+        navLink("← prev", prev, "prev"),
         navLink("index", "index.html"),
-        navLink("next →", next && next.file, "next")
+        navLink("next →", next, "next")
       ]),
       el("div", { class: "scroll-progress", "aria-hidden": "true" })
     );
 
-    document.title = "Part " + (i + 1) + " · " + p.title + " · CONGA lesson";
+    document.title = (at.appendix ? "" : "Part " + (i + 1) + " · ") + p.title + " · CONGA lesson";
     var h1 = document.querySelector(".title-block h1");
     if (h1 && h1.textContent.trim() !== p.title) {
       console.warn("lesson.js: <h1> differs from PAGES title for " + p.id + ":", h1.textContent.trim(), "vs", p.title);
@@ -177,18 +195,18 @@ var PAGES = [
     onScroll();
   }
 
-  /* ---------- index: one column per session, one card per part, all from PAGES ---------- */
+  /* ---------- index: one column per session (totals from PAGES), then the appendix across both ---------- */
   function renderIndex() {
     var host = document.getElementById("sessions");
     var tools = document.getElementById("theme-slot");
     if (tools) tools.replaceChildren(themeToggle());
     if (!host) return;
-    host.replaceChildren.apply(host, [1, 2].map(function (s) {
+    var sessions = [1, 2].map(function (s) {
       var parts = PAGES.filter(function (p) { return p.session === s; });
       var planned = parts.reduce(function (sum, p) { return sum + p.min; }, 0);
       return el("section", { class: "session", "aria-labelledby": "session-" + s }, [
         el("div", { class: "session-head" }, [
-          el("h2", { id: "session-" + s, text: "Session " + s + " (50 min)" }),
+          el("h2", { id: "session-" + s, text: "Session " + s + " (" + planned + " min)" }),
           el("span", { class: "session-sum", text: parts.length + " parts · " + planned + " min planned" })
         ]),
         el("ol", { class: "part-list" }, parts.map(function (p) {
@@ -202,7 +220,22 @@ var PAGES = [
           ]);
         }))
       ]);
-    }));
+    });
+    var appendix = el("section", { class: "session session-appendix", "aria-labelledby": "session-appendix" }, [
+      el("div", { class: "session-head" }, [
+        el("h2", { id: "session-appendix", text: "Appendix" }),
+        el("span", { class: "session-sum", text: "not timed · not in the → flow" })
+      ]),
+      el("ol", { class: "part-list" }, APPENDIX.map(function (p) {
+        return el("li", null, [
+          el("a", { class: "part-card", href: p.file }, [
+            el("span", { class: "part-num", text: p.letter }),
+            el("span", { class: "part-title", text: p.title.replace(/^Appendix [A-Z]: (.)/, function (m, c) { return c.toUpperCase(); }) })
+          ])
+        ]);
+      }))
+    ]);
+    host.replaceChildren.apply(host, sessions.concat(appendix));
   }
 
   /* ---------- media slots (L4) ---------- */
@@ -299,13 +332,13 @@ var PAGES = [
     }
     var t = e.target;
     if (t && t.closest && t.closest("video, summary, input, textarea, select, [contenteditable]")) return;
-    var i = pageIndex(document.body.getAttribute("data-page"));
+    var at = locate(document.body.getAttribute("data-page"));   // null on the index
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     var handled = true;
     switch (k) {
-      case "ArrowRight": if (i >= 0) go(PAGES[i + 1] && PAGES[i + 1].file); else go(PAGES[0].file); break;
-      case "ArrowLeft": if (i > 0) go(PAGES[i - 1].file); else if (i === 0) go("index.html"); break;
-      case "Home": case "i": if (i >= 0) go("index.html"); break;
+      case "ArrowRight": go(at ? nextFile(at) : PAGES[0].file); break;
+      case "ArrowLeft": if (at) go(prevFile(at)); break;
+      case "Home": case "i": if (at) go("index.html"); break;
       case "f":
         if (document.fullscreenElement) document.exitFullscreen();
         else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
