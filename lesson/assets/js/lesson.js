@@ -302,6 +302,132 @@ var APPENDIX = [
     if (caption) fig.appendChild(el("figcaption", { text: caption }));
   }
 
+
+  /* ---------- step player (L12): a click-through animation, one clip per step ----------
+     <figure class="step-player" data-steps="9" data-src-pattern="assets/video/poa-steps/step{nn}.mp4"
+             data-caption="…"></figure>   ({n} = 1, 2 … · {nn} = 01, 02 …)
+     Starts on step 1's first frame. ▶ Next (or N, or a click on the video) plays the next clip once and
+     holds its last frame; ◀ Back (B) replays the previous step; ↺ Restart goes back to step 1's first frame.
+     Two stacked <video>s: the hidden one already holds the next clip, so a step starts without a gap.
+     N / B work while the player is hovered or has focus; ← → PageUp PageDown stay page keys. */
+  var stepPlayers = [];
+
+  function stepSrc(pattern, n) {
+    return pattern.replace("{nn}", String(n).padStart(2, "0")).replace("{n}", String(n));
+  }
+
+  function makeStepPlayer(fig) {
+    var total = parseInt(fig.getAttribute("data-steps"), 10) || 1;
+    var pattern = fig.getAttribute("data-src-pattern") || "";
+    var caption = fig.getAttribute("data-caption") || "";
+    var vid = function () {
+      var v = el("video", { muted: "", playsinline: "", preload: "auto", disablepictureinpicture: "" });
+      v.muted = true;
+      return v;
+    };
+    var front = vid(), back = vid();
+    front.className = "is-front";
+    var missing = el("div", { class: "slot-missing step-missing", hidden: "" });
+    var stage = el("div", { class: "step-stage", title: "Click for the next step (N)" }, [front, back, missing]);
+    var label = el("span", { class: "step-label", "aria-live": "polite" });
+    var bBack = el("button", { class: "btn", type: "button", text: "◀ Back", title: "Replay the previous step (B)" });
+    var bNext = el("button", { class: "btn btn-next", type: "button", text: "▶ Next", title: "Play the next step (N)" });
+    var bRestart = el("button", { class: "btn", type: "button", text: "↺ Restart", title: "Back to step 1" });
+    fig.classList.add("is-filled");
+    fig.setAttribute("tabindex", "0");
+    fig.setAttribute("aria-label", (caption ? caption + ": " : "") + "step-by-step animation. N next, B back.");
+    fig.replaceChildren(stage, el("div", { class: "step-bar" }, [label, el("div", { class: "step-buttons" }, [bBack, bNext, bRestart])]));
+    if (caption) fig.appendChild(el("figcaption", { text: caption }));
+
+    var st = { k: 1, played: false, token: 0 };
+
+    function paint() {
+      label.textContent = "Step " + st.k + " / " + total;
+      bBack.disabled = st.k === 1 && !st.played;
+      bNext.disabled = st.k === total && st.played;
+    }
+    function showMissing(src) {
+      missing.replaceChildren(el("span", { text: "file not added yet" }), el("span", { class: "slot-path", text: src }));
+      missing.hidden = false;
+    }
+    function preload(n) {
+      if (n > total) return;
+      var src = stepSrc(pattern, n);
+      if (back.getAttribute("src") !== src) { back.setAttribute("src", src); back.load(); }
+    }
+    /* show step n on the hidden video, then swap it to the front: playing it once, or on its first frame */
+    function show(n, play) {
+      var token = ++st.token;          // a newer click wins over a slower load
+      var src = stepSrc(pattern, n);
+      var v = back;
+      missing.hidden = true;
+      var go = function () {
+        if (token !== st.token) return;
+        v.currentTime = 0;
+        var swap = function () {
+          if (token !== st.token) return;
+          front.pause();
+          front.className = ""; v.className = "is-front";
+          back = front; front = v;
+          preload(n + 1);
+        };
+        if (play) {
+          var pr = v.play();
+          if (pr && pr.then) pr.then(swap, swap); else swap();
+        } else {
+          v.pause();
+          if (v.readyState >= 2) swap(); else v.addEventListener("loadeddata", swap, { once: true });
+        }
+      };
+      v.onerror = function () { if (token === st.token) showMissing(src); };
+      if (v.getAttribute("src") !== src) { v.setAttribute("src", src); v.load(); }
+      if (v.readyState >= 1) go(); else v.addEventListener("loadedmetadata", go, { once: true });
+      st.k = n; st.played = !!play;
+      paint();
+    }
+    function next() {
+      if (!st.played) {                 // the step on screen has not run yet (start, or after Restart): run it
+        st.played = true;
+        front.currentTime = 0;
+        front.play();
+        paint();
+      } else if (st.k < total) show(st.k + 1, true);
+    }
+    function prev() {
+      if (st.k > 1) show(st.k - 1, true); else restart();
+    }
+    function restart() { show(1, false); }
+
+    bNext.addEventListener("click", next);
+    bBack.addEventListener("click", prev);
+    bRestart.addEventListener("click", restart);
+    stage.addEventListener("click", next);
+    var hovered = false;
+    fig.addEventListener("mouseenter", function () { hovered = true; });
+    fig.addEventListener("mouseleave", function () { hovered = false; });
+    // stage size follows the clips (first one to report its size)
+    var sized = false;
+    [front, back].forEach(function (v) {
+      v.addEventListener("loadedmetadata", function () {
+        if (!sized && v.videoWidth) { sized = true; stage.style.aspectRatio = v.videoWidth + " / " + v.videoHeight; }
+      });
+    });
+    show(1, false);
+    return { fig: fig, next: next, prev: prev, restart: restart, active: function () { return hovered || fig.contains(document.activeElement); } };
+  }
+
+  function initStepPlayers() {
+    stepPlayers = Array.prototype.map.call(document.querySelectorAll("figure.step-player"), makeStepPlayer);
+  }
+  /* N / B for the player under the mouse or with focus; true when the key was used */
+  function onStepKey(k) {
+    if (k !== "n" && k !== "b") return false;
+    for (var i = 0; i < stepPlayers.length; i++) {
+      if (stepPlayers[i].active()) { if (k === "n") stepPlayers[i].next(); else stepPlayers[i].prev(); return true; }
+    }
+    return false;
+  }
+
   /* click an image: full-screen overlay; Esc or a click closes it */
   var overlay = null;
   function closeZoom() {
@@ -334,6 +460,7 @@ var APPENDIX = [
     if (t && t.closest && t.closest("video, summary, input, textarea, select, [contenteditable]")) return;
     var at = locate(document.body.getAttribute("data-page"));   // null on the index
     var k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (onStepKey(k)) { e.preventDefault(); return; }
     var handled = true;
     switch (k) {
       case "ArrowRight": go(at ? nextFile(at) : PAGES[0].file); break;
@@ -502,6 +629,7 @@ var APPENDIX = [
     });
     document.addEventListener("keydown", onKey);
     initReader();
+    initStepPlayers();
     initHints();
     initAnswers();
   }

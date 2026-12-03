@@ -26,7 +26,8 @@
     <main class="flow">
 <figure class="slot" data-type="video" data-src="assets/video/nash-equilibrium.mp4" data-subtitles="assets/video/nash-equilibrium.vtt" data-caption="Nash equilibrium: the bar scene, A Beautiful Mind"></figure>
 <aside class="def-card" aria-label="Definition"><p>Nash equilibrium is a state in game theory where no player can improve their outcome by changing only their own strategy while everyone else keeps theirs the same.</p></aside>
-<figure class="slot" data-type="video" data-src="assets/video/fig17-poa.mp4" data-caption="Figure 17 animated: the Nash trap"></figure>
+<!-- step player (lesson.js initStepPlayers): one clip per step, Next plays it once and holds its last frame -->
+<figure class="step-player" data-steps="9" data-src-pattern="assets/video/poa-steps/step{nn}.mp4" data-caption="Figure 17 animated: the Nash trap"></figure>
 <h2 class="flow-h"><span>From the paper</span></h2>
 <!-- passage R7 -->
 <section class="reading-card" data-passage="R7"><h2 class="card-label">§6.1 The Price of Anarchy for CONGA (Figure 17)</h2><div class="reading-text"><p>In CONGA, the leaf switches make independent load balancing decisions to minimize the congestion for their own traffic. This uncoordinated or <mark>“selfish”</mark> behavior can potentially cause inefficiency in comparison to having centralized coordination. This inefficiency is known as the Price of Anarchy (PoA)... Theorem 1. The PoA for the CONGA game is 2... Theorem 1 proves that the network bottleneck with CONGA is <mark>at most twice the optimal</mark>. It is important to note that this is the worst-case and can only occur in very specific (and artificial) scenarios such as the example in Figure 17. As our experimental evaluation shows, in practice the performance of CONGA is much closer to optimal.</p></div></section>

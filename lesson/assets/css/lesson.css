@@ -825,3 +825,51 @@ html.reader-open { overflow: hidden; }
 .session-appendix .part-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .session-appendix .part-card { grid-template-columns: 2.2rem minmax(0, 1fr); }
 @media (max-width: 1099.98px) { .session-appendix .part-list { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- L12: big figures, step player, how-to-read boxes ---------- */
+/* Figures 2, 3, 5: the full content width (up to 1100px), one per row; click zooms as before */
+.slot.slot-big { width: 100%; }
+.slot.slot-big img { width: 100%; max-height: none; }
+
+/* step player: one clip per step, the last frame held; two stacked videos so steps start without a gap */
+.step-player { margin: 0; max-width: var(--media-max); width: 100%; outline-offset: 4px; }
+.step-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;              /* until the first clip reports its size */
+  max-height: 80vh;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--asic-box);       /* letterbox black */
+  cursor: pointer;
+}
+.step-stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; visibility: hidden; }
+.step-stage video.is-front { visibility: visible; }
+.step-missing { position: absolute; inset: 0; place-content: center; color: var(--muted); }
+.step-missing:not([hidden]) { display: grid; }
+.step-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 0.7rem; }
+.step-label { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text); }
+.step-buttons { display: flex; gap: 0.5rem; }
+.step-buttons .btn-next { border-color: var(--violet); color: var(--text); }
+.step-buttons .btn:disabled { opacity: 0.4; cursor: default; }
+.step-player figcaption { margin: 0.6rem auto 0; font-size: 0.85rem; color: var(--muted); text-align: center; }
+
+/* how to read Figure N: always open, zoomable (it is a .reading-card), but tinted and edged so it never
+   looks like a paper passage */
+.reading-card.howto-card {
+  background: var(--violet-fill);
+  color: var(--text);
+  border-left: 5px solid var(--violet);
+  box-shadow: none;
+  font-family: var(--font-serif);    /* keeps the 72ch measure of the cards */
+}
+.howto-card .card-label { color: var(--violet-soft); }
+[data-theme="light"] .howto-card .card-label { color: var(--violet); }
+.howto-icon { width: 1.1em; height: 1.1em; flex: none; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+.howto-card .howto-text { font-size: 0.95rem; color: var(--text); }
+.howto-text { font-family: var(--font); }
+.howto-text h3 { margin: 0.9em 0 0.3em; font-size: 1em; font-weight: 700; }
+.howto-text h3:first-child { margin-top: 0; }
+.howto-text ul, .howto-text ol { padding-left: 1.4em; }
+.howto-text .howto-source { margin-top: 0.8em; font-size: 0.8em; color: var(--muted); }
+.reader-label .howto-icon { margin-right: 0.4em; vertical-align: -0.1em; }

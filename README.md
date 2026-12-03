@@ -76,6 +76,7 @@ Open http://localhost:8001 and keep the terminal open while you present. Without
 | `I` or `Home` | Back to the index |
 | `T` (or click ⏱) / `R` | Start-pause / reset the part timer. It turns gold at 2:00 left and red at 0:00. |
 | `V` | Play or pause the page's first video |
+| `N` / `B` | Next / back in a step player (mouse over it, or focused) |
 | `F` | Full screen |
 | Space / PageUp / PageDown | Scroll the page as usual |
 
@@ -92,16 +93,16 @@ While the reader is open, the page keys above are off. The text size you choose 
 
 - The theme toggle in the top bar switches between dark and light, and the choice is remembered. Add `?theme=light` to a URL to force light.
 - Click a figure to zoom it, and press Esc to close it.
-- An empty media slot shows a dashed box with the file it expects. One is empty on purpose: `assets/img/p4-board-sketch.png` (part 2). Drop a file there and reload.
+- An empty media slot shows a dashed box with the file it expects. Drop a file there and reload. The only image still missing is the ASIC picture (`assets/img/conga-asic.png`, appendix A).
 
 | Part | Min | Lead | What's on it |
 |---|---|---|---|
 | 1 · Why CONGA: the design space | 14 | A | Three question cards for the class, each followed by its reading (§2.1 the five properties, §2.2, §2.3), then the Figure 1 animation and figure |
-| 2 · Figures 2 + 3 | 15 | B | §2.4, Figure 2, Figure 3, a slot for the board sketch |
-| 3 · Reading: leaf-to-leaf + flowlets | 12 | A | §2.5, §2.6, Figure 5 |
+| 2 · Figures 2 + 3 | 15 | B | §2.4 → Figure 2 → *How to read Figure 2* → §2.4 (cont.) on static weights → Figure 3 → *How to read Figure 3* |
+| 3 · Reading: leaf-to-leaf + flowlets | 12 | A | §2.5, §2.6, §2.6.1 (flowlet size) → Figure 5 → *How to read Figure 5* |
 | 4 · The smart switch | 9 | A | §3, Figure 6 and an interactive Figure 6 in 5 steps (`assets/js/fig6-visualizer.js`) |
 | 5 · Evaluation | 15 | B | A legend of the four schemes, then Figure 8, Figure 10, Figure 11 (link failure) and Figure 13 (Incast), each after its passage |
-| 6 · Price of Anarchy | 13 | A | The Nash equilibrium clip, a definition card, our Figure 17 animation, §6.1 and Figure 17, the two fixes the paper suggests and a "Fixes and their cost" table you can zoom |
+| 6 · Price of Anarchy | 13 | A | The Nash equilibrium clip, a definition card, our Figure 17 animation as a 9-step player, §6.1 and Figure 17, the two fixes the paper suggests and a "Fixes and their cost" table you can zoom |
 | 7 · Load balancing for AI training | 10 | B | McClure et al. 2026, with an interactive player (`assets/js/ai-lb-visualizer.js`) |
 | 8 · Discussion + takeaways | 12 | A+B | Three questions with **Reveal Answer**, then the takeaways in two columns |
 | **Appendix A** · ASIC implementation | – | – | §4, the ASIC picture, then §3.2 the DRE with its animation. The ASIC picture is a solid black 16:9 box until `assets/img/conga-asic.png` exists. |
@@ -110,7 +111,11 @@ While the reader is open, the page keys above are off. The text size you choose 
 
 The appendix has no timer. Its top bar says "Appendix A/B/C", and it's reached from the index, not with `→`.
 
-- **Videos** (`assets/video/`): `fig1-design-tree` (part 1), `nash-equilibrium` and `fig17-poa` (part 6), `dre` (appendix A), `fig2-local-vs-global` and `fig3-traffic-matrix` (appendix C). None autoplays; press `V` or click play. The Nash clip is a scene from *A Beautiful Mind*, with English subtitles (`assets/js/subtitles.js`). `lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), is not used by any page right now.
+- **How to read Figure N** boxes (violet, with a magnifier icon) walk the class through Figures 2, 3 and 5: what you see, numbered steps, the takeaway. They're always open and zoom like a passage. Their text comes word for word from `howto-figs.md`.
+- Figures 2, 3 and 5 are shown at the full content width; click to zoom.
+- **Step player** (part 6, the Nash trap): one short clip per step. **▶ Next** (or `N`, or a click on the video) plays the next step once and holds its last frame; **◀ Back** (`B`) replays the previous step; **↺ Restart** goes back to step 1. `N` and `B` work while the mouse is over the player or it has focus; `←` / `→` still change part. To use it elsewhere, add `<figure class="step-player" data-steps="9" data-src-pattern="assets/video/poa-steps/step{nn}.mp4" data-caption="…"></figure>` (`{nn}` = 01, 02 …).
+
+- **Videos** (`assets/video/`): `fig1-design-tree` (part 1), `nash-equilibrium` and `poa-steps/step01–09` (part 6), `dre` (appendix A), `fig2-local-vs-global` and `fig3-traffic-matrix` (appendix C). None autoplays; press `V` or click play. The Nash clip is a scene from *A Beautiful Mind*, with English subtitles (`assets/js/subtitles.js`). `lesson-video.mp4`, a copy of the homework's video (`site/public/hw/conga-summary.mp4`), and `fig17-poa.mp4`, the one-piece Figure 17 animation, are not used by any page right now.
 - The pages are plain HTML. `lesson/assets/js/lesson.js` holds the list of parts (`PAGES`: titles, leads, minutes) and of appendix pages (`APPENDIX`), and builds the top bar and the agenda from them. Passages are copied word for word from our reading doc (the CONGA paper; part 8 quotes McClure et al. 2026).
 
 ```
